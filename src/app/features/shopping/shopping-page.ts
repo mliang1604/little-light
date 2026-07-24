@@ -18,10 +18,12 @@ import { BUNGIE_ROOT, BungieApiError } from '../../core/bungie';
 import type { DestinyItemComponent, UserInfoCard } from '../../core/bungie';
 import type { ItemView } from '../../core/inventory';
 import type { ItemDefLite, ItemDefs, LoadedDefs } from '../../core/manifest.service';
-import type { SheetShoppingItem } from '../../core/rolls';
+import type { SheetShoppingItem, SheetWeapon } from '../../core/rolls';
 
 interface ShoppingRow {
   readonly item: SheetShoppingItem;
+  /** The weapon's own row from the sheet's weapon tabs, when listed there. */
+  readonly sheet?: SheetWeapon;
   readonly owned: boolean;
   readonly satisfied: boolean;
   readonly ownedAlternatives: readonly string[];
@@ -121,6 +123,19 @@ function buildPlugIndex(items: ItemDefs | undefined): DefIndex {
                   <span class="shop-role">{{ row.item.role }}</span>
                 </div>
                 <div class="shop-source">{{ row.item.source }}</div>
+                @if (row.sheet; as sheet) {
+                  <div class="shop-analysis">
+                    @if (sheet.tier; as tier) {
+                      <strong [class]="'sheet-tier-' + tier">{{ tier }}-tier</strong>
+                    }
+                    @if (sheet.rank) {
+                      <span class="shop-rank">#{{ sheet.rank }}</span>
+                    }
+                    @if (sheet.notes; as notes) {
+                      <span class="shop-notes">{{ notes }}</span>
+                    }
+                  </div>
+                }
                 @if (row.item.col1.length > 0) {
                   <div class="shop-col">
                     <em>Col 1</em>
@@ -253,12 +268,14 @@ export class ShoppingPage {
   }
 
   private toRow(item: SheetShoppingItem, owned: OwnedIndex | null): ShoppingRow {
-    if (!owned) return { item, owned: false, satisfied: false, ownedAlternatives: [] };
+    const sheet = this.rolls.lookup(item.name);
+    if (!owned) return { item, sheet, owned: false, satisfied: false, ownedAlternatives: [] };
     const copies = owned.get(normalizeName(item.name)) ?? [];
     const wanted = shoppingWeapon(item);
     const wantsPerks = item.col1.length > 0 || item.col2.length > 0;
     return {
       item,
+      sheet,
       owned: copies.length > 0,
       satisfied:
         wantsPerks && copies.some((copy) => evaluateRoll(copy.socketOptionNames, wanted).isGodRoll),
