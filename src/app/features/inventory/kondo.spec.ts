@@ -28,8 +28,9 @@ function roll(tier: string | undefined, rank?: number, flags: Partial<KondoRoll>
 }
 
 describe('isProtected', () => {
-  it('shields exotics, god and perfect rolls, and S tiers', () => {
+  it('shields exotics, crafted weapons, god and perfect rolls, and S tiers', () => {
     expect(isProtected({ item: weapon('exotic', { tier: 6 }), roll: null })).toBe(true);
+    expect(isProtected({ item: weapon('crafted', { crafted: true }), roll: null })).toBe(true);
     expect(isProtected({ item: weapon('god'), roll: roll('B', 1, { isGodRoll: true }) })).toBe(true);
     expect(
       isProtected({ item: weapon('perfect'), roll: roll('B', 1, { isPerfectRoll: true }) }),

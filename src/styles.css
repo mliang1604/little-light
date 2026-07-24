@@ -613,6 +613,17 @@ button[type='submit']:disabled {
   cursor: default;
 }
 
+/* Crafted-weapon marker, bottom-left like the in-game shape glyph. */
+.tile-crafted {
+  position: absolute;
+  left: 3px;
+  bottom: 2px;
+  font-size: 8px;
+  color: #f0e6c8;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
+  pointer-events: none;
+}
+
 /* Big Vault Mode: the heading is 300% larger. That is the entire feature. */
 .inv-vault-header.big-vault {
   height: auto;

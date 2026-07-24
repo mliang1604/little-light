@@ -39,6 +39,8 @@ export interface DestinyItemComponent {
   readonly itemInstanceId?: string;
   readonly quantity: number;
   readonly bucketHash: number;
+  /** ItemState bitmask: 1 locked, 2 tracked, 4 masterwork, 8 crafted. */
+  readonly state?: number;
 }
 
 export interface DestinyItemInstance {

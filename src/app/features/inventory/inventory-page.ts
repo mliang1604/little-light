@@ -204,8 +204,8 @@ interface FilteredInventory {
                     @if (!filterActive()) {
                       <strong>No filter is set: the whole vault is fair game, worst first.</strong>
                     }
-                    As a safety net, equipped, exotic, god-roll, perfect-roll and S-tier weapons are
-                    never dealt no matter what the filter matches.
+                    As a safety net, equipped, exotic, crafted, god-roll, perfect-roll and S-tier
+                    weapons are never dealt no matter what the filter matches.
                     @if (kondoPlan().protectedCount > 0) {
                       ({{ kondoPlan().protectedCount }} protected
                       {{ kondoPlan().protectedCount === 1 ? 'match' : 'matches' }} skipped.)
