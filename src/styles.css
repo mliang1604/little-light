@@ -792,6 +792,9 @@ app-item-tile.perfect-roll .tile-god {
 }
 
 .shop-row {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
   padding: 0.7rem 0.9rem;
   background: linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.05)),
     rgb(13 17 24 / 0.52);
@@ -801,6 +804,17 @@ app-item-tile.perfect-roll .tile-god {
 
 .shop-row-owned {
   border-color: rgb(245 220 86 / 0.35);
+}
+
+.shop-thumb {
+  --tile: 48px;
+  flex: 0 0 auto;
+  cursor: default;
+}
+
+.shop-body {
+  flex: 1;
+  min-width: 0;
 }
 
 .shop-main {
@@ -836,27 +850,64 @@ app-item-tile.perfect-roll .tile-god {
   margin-top: 0.1rem;
 }
 
-.shop-perks {
+.shop-col {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.1rem;
-  margin-top: 0.35rem;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
   font-size: 0.85rem;
 }
 
-.shop-col em {
+.shop-col em,
+.shop-alts em {
   color: var(--text-dim);
   font-style: normal;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-right: 0.2rem;
+}
+
+.shop-perk {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.12rem 0.55rem 0.12rem 0.15rem;
+  background: rgb(255 255 255 / 0.05);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.shop-perk img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: block;
 }
 
 .shop-alts {
-  margin-top: 0.3rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  margin-top: 0.4rem;
   font-size: 0.8rem;
   color: var(--text-dim);
 }
 
 .shop-alt {
-  margin-left: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.shop-alt-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  display: block;
 }
 
 .shop-alt-owned {

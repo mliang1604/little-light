@@ -14,9 +14,10 @@ import { ManifestService } from '../../core/manifest.service';
 import { RollsService } from '../../core/rolls.service';
 import { toItemView } from '../../core/inventory';
 import { evaluateRoll, normalizeName, shoppingWeapon } from '../../core/rolls';
-import { BungieApiError } from '../../core/bungie';
+import { BUNGIE_ROOT, BungieApiError } from '../../core/bungie';
 import type { DestinyItemComponent, UserInfoCard } from '../../core/bungie';
 import type { ItemView } from '../../core/inventory';
+import type { ItemDefLite, ItemDefs, LoadedDefs } from '../../core/manifest.service';
 import type { SheetShoppingItem } from '../../core/rolls';
 
 interface ShoppingRow {
@@ -33,7 +34,36 @@ interface ShoppingGroup {
 
 const PRIORITY_ORDER = ['high', 'medium', 'low'];
 
+const WEAPON_BUCKETS = new Set([1498876634, 2465295065, 953998645]);
+
 type OwnedIndex = ReadonlyMap<string, readonly ItemView[]>;
+type DefIndex = ReadonlyMap<string, ItemDefLite>;
+
+/** Weapon defs by normalized name, for thumbnails (icon + rarity + watermark). */
+function buildWeaponIndex(items: ItemDefs | undefined): DefIndex {
+  const index = new Map<string, ItemDefLite>();
+  if (!items) return index;
+  for (const def of items.values()) {
+    if (!def.icon || !WEAPON_BUCKETS.has(def.bucket)) continue;
+    const key = normalizeName(def.name);
+    if (!index.has(key)) index.set(key, def);
+  }
+  return index;
+}
+
+/** Plug defs by normalized name, preferring traits/mods over other same-named items. */
+function buildPlugIndex(items: ItemDefs | undefined): DefIndex {
+  const scored = new Map<string, { def: ItemDefLite; score: number }>();
+  if (!items) return new Map();
+  for (const def of items.values()) {
+    if (!def.icon || WEAPON_BUCKETS.has(def.bucket)) continue;
+    const score = /trait|frame|mod|intrinsic/i.test(def.itemType) ? 2 : 1;
+    const key = normalizeName(def.name);
+    const existing = scored.get(key);
+    if (!existing || score > existing.score) scored.set(key, { def, score });
+  }
+  return new Map([...scored].map(([key, value]) => [key, value.def]));
+}
 
 @Component({
   selector: 'app-shopping-page',
@@ -66,42 +96,77 @@ type OwnedIndex = ReadonlyMap<string, readonly ItemView[]>;
         <div class="shop-rows">
           @for (row of group.rows; track row.item.name + row.item.role) {
             <div class="shop-row" [class.shop-row-owned]="row.owned">
-              <div class="shop-main">
-                <span class="shop-name">
-                  {{ row.item.name }}
-                  @if (row.satisfied) {
-                    <span class="shop-star" title="You already own a roll with the wanted perks"
-                      >★</span
-                    >
-                  } @else if (row.owned) {
-                    <span class="shop-check" title="Owned">✔</span>
+              <span [class]="'tile shop-thumb tier-' + (weaponDef(row.item.name)?.tier ?? 0)">
+                @if (weaponDef(row.item.name); as def) {
+                  @if (def.icon; as icon) {
+                    <img class="tile-icon" [src]="root + icon" [alt]="row.item.name" loading="lazy" />
                   }
-                </span>
-                <span class="shop-role">{{ row.item.role }}</span>
+                  @if (def.watermark; as watermark) {
+                    <img class="tile-watermark" [src]="root + watermark" alt="" loading="lazy" />
+                  }
+                }
+              </span>
+              <div class="shop-body">
+                <div class="shop-main">
+                  <span class="shop-name">
+                    {{ row.item.name }}
+                    @if (row.satisfied) {
+                      <span class="shop-star" title="You already own a roll with the wanted perks"
+                        >★</span
+                      >
+                    } @else if (row.owned) {
+                      <span class="shop-check" title="Owned">✔</span>
+                    }
+                  </span>
+                  <span class="shop-role">{{ row.item.role }}</span>
+                </div>
+                <div class="shop-source">{{ row.item.source }}</div>
+                @if (row.item.col1.length > 0) {
+                  <div class="shop-col">
+                    <em>Col 1</em>
+                    @for (perk of row.item.col1; track perk) {
+                      <span class="shop-perk" [title]="perk">
+                        @if (plugDef(perk)?.icon; as icon) {
+                          <img [src]="root + icon" alt="" loading="lazy" />
+                        }
+                        {{ perk }}
+                      </span>
+                    }
+                  </div>
+                }
+                @if (row.item.col2.length > 0) {
+                  <div class="shop-col">
+                    <em>Col 2</em>
+                    @for (perk of row.item.col2; track perk) {
+                      <span class="shop-perk" [title]="perk">
+                        @if (plugDef(perk)?.icon; as icon) {
+                          <img [src]="root + icon" alt="" loading="lazy" />
+                        }
+                        {{ perk }}
+                      </span>
+                    }
+                  </div>
+                }
+                @if (row.item.alternatives.length > 0) {
+                  <div class="shop-alts">
+                    <em>Alternatives</em>
+                    @for (alt of row.item.alternatives; track alt) {
+                      <span
+                        class="shop-alt"
+                        [class.shop-alt-owned]="row.ownedAlternatives.includes(alt)"
+                        [title]="alt"
+                      >
+                        @if (weaponDef(alt)?.icon; as icon) {
+                          <img class="shop-alt-icon" [src]="root + icon" alt="" loading="lazy" />
+                        }
+                        {{ alt }}@if (row.ownedAlternatives.includes(alt)) {
+                          <span> ✔</span>
+                        }
+                      </span>
+                    }
+                  </div>
+                }
               </div>
-              <div class="shop-source">{{ row.item.source }}</div>
-              @if (row.item.col1.length > 0 || row.item.col2.length > 0) {
-                <div class="shop-perks">
-                  @if (row.item.col1.length > 0) {
-                    <span class="shop-col"><em>Col 1:</em> {{ row.item.col1.join(' / ') }}</span>
-                  }
-                  @if (row.item.col2.length > 0) {
-                    <span class="shop-col"><em>Col 2:</em> {{ row.item.col2.join(' / ') }}</span>
-                  }
-                </div>
-              }
-              @if (row.item.alternatives.length > 0) {
-                <div class="shop-alts">
-                  Alternatives:
-                  @for (alt of row.item.alternatives; track alt) {
-                    <span class="shop-alt" [class.shop-alt-owned]="row.ownedAlternatives.includes(alt)"
-                      >{{ alt }}@if (row.ownedAlternatives.includes(alt)) {
-                        <span> ✔</span>
-                      }</span
-                    >
-                  }
-                </div>
-              }
             </div>
           }
         </div>
@@ -122,9 +187,14 @@ export class ShoppingPage {
   protected readonly rolls = inject(RollsService);
   private readonly api = inject(BungieApiService);
 
+  protected readonly root = BUNGIE_ROOT;
   protected readonly error = signal<string | null>(null);
+  private readonly defs = signal<LoadedDefs | null>(null);
   private readonly ownedIndex = signal<OwnedIndex | null>(null);
   private loadedId: string | null = null;
+
+  private readonly weaponIndex = computed(() => buildWeaponIndex(this.defs()?.items));
+  private readonly plugIndex = computed(() => buildPlugIndex(this.defs()?.items));
 
   protected readonly groups = computed<readonly ShoppingGroup[]>(() => {
     this.rolls.state();
@@ -153,6 +223,13 @@ export class ShoppingPage {
     void this.rolls.load().catch(() => {
       // groups() surfaces the error state.
     });
+    // Thumbnails and perk icons want the manifest even when signed out.
+    void this.manifest
+      .load()
+      .then((defs) => this.defs.set(defs))
+      .catch(() => {
+        // The list still renders as text without definitions.
+      });
     effect(() => {
       if (!this.auth.isSignedIn()) {
         this.ownedIndex.set(null);
@@ -165,6 +242,14 @@ export class ShoppingPage {
       this.loadedId = membership.membershipId;
       untracked(() => void this.loadOwnership(membership));
     });
+  }
+
+  protected weaponDef(name: string): ItemDefLite | undefined {
+    return this.weaponIndex().get(normalizeName(name));
+  }
+
+  protected plugDef(name: string): ItemDefLite | undefined {
+    return this.plugIndex().get(normalizeName(name));
   }
 
   private toRow(item: SheetShoppingItem, owned: OwnedIndex | null): ShoppingRow {
@@ -188,6 +273,7 @@ export class ShoppingPage {
         this.manifest.load(),
         this.api.getFullProfile(membership.membershipType, membership.membershipId),
       ]);
+      this.defs.set(defs);
       const context = {
         sockets: profile.itemComponents.sockets?.data,
         reusable: profile.itemComponents.reusablePlugs?.data,
