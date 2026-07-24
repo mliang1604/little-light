@@ -258,11 +258,18 @@ export function buildItemDetail(
   for (const index of perkIndexes) {
     const socket = sockets[index];
     if (!socket || socket.isVisible === false) continue;
-    const column: PerkOptionView[] = (reusable[String(index)] ?? []).map((option) => ({
-      ...plugView(defs, option.plugItemHash),
-      active: option.plugItemHash === socket.plugHash,
-    }));
-    if (column.length === 0 && socket.isEnabled && socket.plugHash != null) {
+    const column: PerkOptionView[] = (reusable[String(index)] ?? [])
+      .filter((option) => !isTrackerPlug(defs.get(option.plugItemHash)))
+      .map((option) => ({
+        ...plugView(defs, option.plugItemHash),
+        active: option.plugItemHash === socket.plugHash,
+      }));
+    if (
+      column.length === 0 &&
+      socket.isEnabled &&
+      socket.plugHash != null &&
+      !isTrackerPlug(defs.get(socket.plugHash))
+    ) {
       column.push({ ...plugView(defs, socket.plugHash), active: true });
     }
     if (column.length > 0) perkColumns.push(column);
@@ -272,9 +279,7 @@ export function buildItemDetail(
   sockets.forEach((socket, index) => {
     if (perkIndexSet.has(index)) return;
     if (!socket.isEnabled || socket.isVisible === false || socket.plugHash == null) return;
-    const def = defs.get(socket.plugHash);
-    // Kill/Crucible trackers are cosmetic counters, not gear choices — noise here.
-    if (def && /tracker/i.test(`${def.name} ${def.itemType}`)) return;
+    if (isTrackerPlug(defs.get(socket.plugHash))) return;
     mods.push(plugView(defs, socket.plugHash));
   });
 
@@ -284,6 +289,11 @@ export function buildItemDetail(
 function plugView(defs: ItemDefs, hash: number): ItemPlugView {
   const def = defs.get(hash);
   return { hash, name: def?.name ?? `#${hash}`, icon: def?.icon };
+}
+
+/** Kill/Crucible trackers are cosmetic counters, not gear choices — hide them everywhere. */
+function isTrackerPlug(def: ItemDefLite | undefined): boolean {
+  return !!def && /tracker/i.test(`${def.name} ${def.itemType}`);
 }
 
 /**

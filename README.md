@@ -57,7 +57,7 @@ Bungie rejects any request whose `Origin` doesn't exactly match the registered `
 
 ## Endgame Analysis data
 
-The roll recommendations ship as [public/endgame-analysis.json](public/endgame-analysis.json), generated from the community spreadsheet. To refresh after the sheet updates:
+Roll recommendations, perk ratings, and the shopping list come from the community spreadsheet **"Destiny 2: Endgame Analysis" by [TheAegisRelic](https://linktr.ee/TheAegisRelic)** — all credit for the analysis is theirs. The data ships as [public/endgame-analysis.json](public/endgame-analysis.json), generated from the spreadsheet. To refresh after the sheet updates:
 
 ```bash
 npm run sheet:convert -- "path/to/Destiny 2_ Endgame Analysis.xlsx"

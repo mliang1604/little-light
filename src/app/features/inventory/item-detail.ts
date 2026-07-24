@@ -34,8 +34,12 @@ interface PlugInfo extends PopoverPosition {
   readonly sheet?: SheetPerk;
 }
 
-/** Keep in sync with the .detail-panel width in styles.css. */
-const PANEL_WIDTH = 340;
+const PANEL_MIN_WIDTH = 340;
+const PANEL_MAX_WIDTH = 520;
+/** 32px plug + column padding + divider. */
+const PERK_COLUMN_WIDTH = 48;
+/** Horizontal padding around the perk columns. */
+const PANEL_CHROME = 30;
 const PANEL_MARGIN = 8;
 const PLUG_POPOVER_WIDTH = 260;
 
@@ -53,6 +57,7 @@ const PLUG_POPOVER_WIDTH = 260;
           [style.left.px]="pos.left"
           [style.top.px]="pos.top"
           [style.max-height.px]="pos.maxHeight"
+          [style.width.px]="panelWidth()"
           (click)="onPanelClick($event)"
         >
           <header [class]="'detail-header tier-h-' + detail().item.tier">
@@ -82,7 +87,9 @@ const PLUG_POPOVER_WIDTH = 260;
           @if (roll(); as r) {
             <div class="detail-sheet">
               <p class="detail-sheet-line">
-                Endgame Analysis: <strong>{{ r.weapon.tier ?? '?' }}-tier</strong>
+                <a href="https://linktr.ee/TheAegisRelic" target="_blank" rel="noopener"
+                  >Endgame Analysis</a
+                >: <strong>{{ r.weapon.tier ?? '?' }}-tier</strong>
                 @if (r.weapon.rank) {
                   <span>#{{ r.weapon.rank }}</span>
                 }
@@ -213,6 +220,7 @@ export class ItemDetail {
   readonly detail = input.required<ItemDetailView>();
   readonly anchor = input.required<HTMLElement>();
   readonly roll = input<RollAssessment | null>(null);
+  readonly breaker = input<number | null>(null);
   readonly closed = output<void>();
 
   protected readonly root = BUNGIE_ROOT;
@@ -224,8 +232,14 @@ export class ItemDetail {
   private plugAnchor: HTMLElement | null = null;
 
   protected readonly breakerName = computed(
-    () => BREAKER_NAMES[this.detail().item.breakerType ?? 0],
+    () => BREAKER_NAMES[this.breaker() ?? this.detail().item.breakerType ?? 0],
   );
+
+  /** Wide enough for every perk column, within viewport-friendly bounds. */
+  protected readonly panelWidth = computed(() => {
+    const needed = PANEL_CHROME + this.detail().perkColumns.length * PERK_COLUMN_WIDTH;
+    return Math.min(PANEL_MAX_WIDTH, Math.max(PANEL_MIN_WIDTH, needed));
+  });
 
   private readonly recommendedNames = computed(() => {
     const weapon = this.roll()?.weapon;
@@ -301,7 +315,9 @@ export class ItemDetail {
   }
 
   private reposition(anchor: HTMLElement): void {
-    this.position.set(popoverPosition(anchor.getBoundingClientRect()));
+    this.position.set(
+      anchoredPosition(anchor.getBoundingClientRect(), this.panelWidth(), PANEL_MARGIN, 360),
+    );
     const info = this.plugInfo();
     if (info && this.plugAnchor) {
       this.plugInfo.set({
@@ -310,11 +326,6 @@ export class ItemDetail {
       });
     }
   }
-}
-
-/** Prefer the anchor's right side; flip left when cramped, clamp to the viewport. */
-function popoverPosition(anchor: DOMRect): PopoverPosition {
-  return anchoredPosition(anchor, PANEL_WIDTH, PANEL_MARGIN, 360);
 }
 
 function plugPopoverPosition(anchor: DOMRect): PopoverPosition {

@@ -346,6 +346,30 @@ describe('buildItemDetail', () => {
     expect(detail.mods.map((p) => p.name)).toEqual(['Auto Low', '#999']);
   });
 
+  it('excludes trackers from perk columns, dropping tracker-only sockets', () => {
+    const detail = buildItemDetail(
+      instanced,
+      profile({
+        sockets: {
+          i1: {
+            sockets: [
+              { plugHash: 6, isEnabled: true },
+              { plugHash: 1, isEnabled: true },
+            ],
+          },
+        },
+        reusablePlugs: { i1: { plugs: { '0': [{ plugItemHash: 6 }] } } },
+      }),
+      DEFS,
+      STAT_NAMES,
+      [{ socketCategoryHash: 111, socketIndexes: [0, 1] }],
+      CATEGORY_NAMES,
+    );
+
+    expect(detail.perkColumns).toHaveLength(1);
+    expect(detail.perkColumns[0]!.map((p) => p.name)).toEqual(['Auto Low']);
+  });
+
   it('excludes kill trackers from the mods list', () => {
     const detail = buildItemDetail(
       instanced,
