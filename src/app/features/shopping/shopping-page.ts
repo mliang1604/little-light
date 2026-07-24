@@ -188,12 +188,14 @@ export class ShoppingPage {
         this.manifest.load(),
         this.api.getFullProfile(membership.membershipType, membership.membershipId),
       ]);
-      const socketsMap = profile.itemComponents.sockets?.data;
-      const reusableMap = profile.itemComponents.reusablePlugs?.data;
+      const context = {
+        sockets: profile.itemComponents.sockets?.data,
+        reusable: profile.itemComponents.reusablePlugs?.data,
+      };
       const instances = profile.itemComponents.instances.data ?? {};
       const index = new Map<string, ItemView[]>();
       const add = (item: DestinyItemComponent) => {
-        const view = toItemView(item, defs.items, instances, socketsMap, reusableMap);
+        const view = toItemView(item, defs.items, instances, context);
         const key = normalizeName(view.name);
         const list = index.get(key) ?? [];
         list.push(view);

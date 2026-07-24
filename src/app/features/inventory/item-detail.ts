@@ -73,14 +73,6 @@ const PLUG_POPOVER_WIDTH = 260;
               @if (detail().item.gearTier; as gearTier) {
                 <span class="detail-sub">Tier {{ gearTier }}</span>
               }
-              @if (breaker(); as b) {
-                <span class="detail-breaker" [title]="b.name">
-                  @if (b.icon; as icon) {
-                    <img class="detail-breaker-icon" [src]="root + icon" alt="" />
-                  }
-                  {{ b.name }}
-                </span>
-              }
               @if (detail().item.quantity > 1) {
                 <span class="detail-sub">x{{ detail().item.quantity }}</span>
               }
@@ -133,6 +125,19 @@ const PLUG_POPOVER_WIDTH = 260;
                 </div>
               }
             </dl>
+          }
+
+          @if (breakers().length > 0) {
+            <div class="detail-breakers">
+              @for (b of breakers(); track b.name) {
+                <span class="detail-breaker" [title]="b.name">
+                  @if (b.icon; as icon) {
+                    <img class="detail-breaker-icon" [src]="root + icon" alt="" />
+                  }
+                  {{ b.name }}
+                </span>
+              }
+            </div>
           }
 
           @if (detail().perkColumns.length > 0) {
@@ -226,7 +231,7 @@ export class ItemDetail {
   readonly detail = input.required<ItemDetailView>();
   readonly anchor = input.required<HTMLElement>();
   readonly roll = input<RollAssessment | null>(null);
-  readonly breaker = input<BreakerDef | null>(null);
+  readonly breakers = input<readonly BreakerDef[]>([]);
   readonly closed = output<void>();
 
   protected readonly root = BUNGIE_ROOT;

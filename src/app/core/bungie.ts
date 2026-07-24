@@ -73,6 +73,17 @@ export interface DestinyItemReusablePlugs {
   readonly plugs: Readonly<Record<string, readonly { readonly plugItemHash: number }[]>>;
 }
 
+export interface DestinyItemPerk {
+  readonly perkHash: number;
+  readonly isActive: boolean;
+  readonly visible: boolean;
+}
+
+/** Component 302: the live sandbox perks on an instance, including frame-granted ones. */
+export interface DestinyItemPerksComponent {
+  readonly perks: readonly DestinyItemPerk[];
+}
+
 /** From the full item definition's sockets block (not present in the Lite manifest). */
 export interface SocketCategoryInfo {
   readonly socketCategoryHash: number;
@@ -90,6 +101,7 @@ export interface DestinyFullProfile extends DestinyProfile {
     readonly reusablePlugs?: {
       readonly data?: Readonly<Record<string, DestinyItemReusablePlugs>>;
     };
+    readonly perks?: { readonly data?: Readonly<Record<string, DestinyItemPerksComponent>> };
   };
 }
 

@@ -109,29 +109,49 @@ describe('toItemView', () => {
     expect(view.gearTier).toBeUndefined();
   });
 
-  it('resolves breakers from the definition, archetype rules, then the instance', () => {
-    const defsWithBreakers: ItemDefs = new Map([
+  it('resolves breakers from live item perks, then the definition, then the instance', () => {
+    const breakerPerks = new Map([
+      [99, 2],
+      [77, 3],
+    ]);
+    const view = toItemView(item(2, KINETIC, 'i'), DEFS, {}, {
+      perks: {
+        i: {
+          perks: [
+            { perkHash: 99, isActive: true, visible: true },
+            { perkHash: 77, isActive: false, visible: true },
+            { perkHash: 50, isActive: true, visible: true },
+          ],
+        },
+      },
+      breakerPerks,
+    });
+    // Only the active, visible champion perk counts.
+    expect(view.breakerTypes).toEqual([2]);
+
+    const defsWithBreaker: ItemDefs = new Map([
       ...DEFS,
       [7, def({ name: 'Wish-Ender', tier: 6, breaker: 1 })],
-      [8, def({ name: 'Vertiginous', itemType: 'Glaive' })],
     ]);
-    expect(toItemView(item(7, KINETIC, 'i'), defsWithBreakers, {}).breakerType).toBe(1);
-    // Glaives stagger by sandbox rule even though their defs carry no breaker.
-    expect(toItemView(item(8, KINETIC, 'i'), defsWithBreakers, {}).breakerType).toBe(3);
+    expect(toItemView(item(7, KINETIC, 'i'), defsWithBreaker, {}).breakerTypes).toEqual([1]);
     expect(
-      toItemView(item(2, KINETIC, 'i'), defsWithBreakers, { i: { breakerType: 2 } }).breakerType,
-    ).toBe(2);
-    expect(toItemView(item(2, KINETIC, 'i'), defsWithBreakers, {}).breakerType).toBeUndefined();
+      toItemView(item(2, KINETIC, 'i'), DEFS, { i: { breakerType: 2 } }).breakerTypes,
+    ).toEqual([2]);
+    expect(toItemView(item(2, KINETIC, 'i'), DEFS, {}).breakerTypes).toBeUndefined();
   });
 
   it('collects per-socket option names from plugged and reusable plugs', () => {
-    const view = toItemView(
-      item(2, KINETIC, 'inst-1'),
-      DEFS,
-      {},
-      { 'inst-1': { sockets: [{ plugHash: 1, isEnabled: true }, { plugHash: 4, isEnabled: true }] } },
-      { 'inst-1': { plugs: { '0': [{ plugItemHash: 1 }, { plugItemHash: 3 }] } } },
-    );
+    const view = toItemView(item(2, KINETIC, 'inst-1'), DEFS, {}, {
+      sockets: {
+        'inst-1': {
+          sockets: [
+            { plugHash: 1, isEnabled: true },
+            { plugHash: 4, isEnabled: true },
+          ],
+        },
+      },
+      reusable: { 'inst-1': { plugs: { '0': [{ plugItemHash: 1 }, { plugItemHash: 3 }] } } },
+    });
     expect(view.socketOptionNames).toEqual([
       ['Auto Low', 'Zeta First'],
       ['Helm'],

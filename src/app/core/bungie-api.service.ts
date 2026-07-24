@@ -17,9 +17,10 @@ const PROFILE_COMPONENTS = '100,200';
 
 /**
  * Adds 102 ProfileInventories (vault), 201 CharacterInventories, 205 CharacterEquipment,
- * 300 ItemInstances, 304 ItemStats, 305 ItemSockets, 310 ItemReusablePlugs.
+ * 300 ItemInstances, 302 ItemPerks (live sandbox perks — source of champion breakers),
+ * 304 ItemStats, 305 ItemSockets, 310 ItemReusablePlugs.
  */
-const INVENTORY_COMPONENTS = '100,102,200,201,205,300,304,305,310';
+const INVENTORY_COMPONENTS = '100,102,200,201,205,300,302,304,305,310';
 
 export interface ManifestInfo {
   readonly version: string;
@@ -27,6 +28,7 @@ export interface ManifestInfo {
   readonly statDefPath: string;
   readonly socketCategoryDefPath: string;
   readonly breakerDefPath: string;
+  readonly sandboxPerkDefPath: string;
 }
 
 interface RawFullItemDef {
@@ -100,7 +102,14 @@ export class BungieApiService {
     const statDefPath = en?.['DestinyStatDefinition'];
     const socketCategoryDefPath = en?.['DestinySocketCategoryDefinition'];
     const breakerDefPath = en?.['DestinyBreakerTypeDefinition'];
-    if (!itemLitePath || !statDefPath || !socketCategoryDefPath || !breakerDefPath) {
+    const sandboxPerkDefPath = en?.['DestinySandboxPerkDefinition'];
+    if (
+      !itemLitePath ||
+      !statDefPath ||
+      !socketCategoryDefPath ||
+      !breakerDefPath ||
+      !sandboxPerkDefPath
+    ) {
       throw new BungieApiError('Manifest is missing English definitions.');
     }
     return {
@@ -109,6 +118,7 @@ export class BungieApiService {
       statDefPath,
       socketCategoryDefPath,
       breakerDefPath,
+      sandboxPerkDefPath,
     };
   }
 

@@ -209,7 +209,7 @@ interface FilteredInventory {
           [detail]="s.detail"
           [anchor]="s.anchorEl"
           [roll]="s.roll"
-          [breaker]="s.breaker"
+          [breakers]="s.breakers"
           (closed)="selected.set(null)"
         />
       }
@@ -235,7 +235,7 @@ export class InventoryPage {
     detail: ItemDetailView;
     anchorEl: HTMLElement;
     roll: RollAssessment | null;
-    breaker: BreakerDef | null;
+    breakers: readonly BreakerDef[];
   } | null>(null);
 
   private defs: LoadedDefs | null = null;
@@ -324,9 +324,9 @@ export class InventoryPage {
         // Without the socket layout, every plug falls back to the mods list.
       }
     }
-    const breaker = item.breakerType
-      ? (defs.breakers.get(item.breakerType) ?? { name: BREAKER_NAMES[item.breakerType] ?? '' })
-      : null;
+    const breakers = (item.breakerTypes ?? []).map(
+      (type) => defs.breakers.get(type) ?? { name: BREAKER_NAMES[type] ?? 'Champion Breaker' },
+    );
     this.selected.set({
       detail: buildItemDetail(
         item,
@@ -338,7 +338,7 @@ export class InventoryPage {
       ),
       anchorEl,
       roll: this.rolls.assess(item),
-      breaker,
+      breakers,
     });
   }
 
@@ -361,7 +361,7 @@ export class InventoryPage {
       ]);
       this.defs = defs;
       this.profileData = full;
-      this.view.set(buildInventoryView(full, defs.items));
+      this.view.set(buildInventoryView(full, defs.items, defs.breakerPerks));
     } catch (err) {
       if (err instanceof BungieApiError && err.status === 401) {
         this.auth.signOut();

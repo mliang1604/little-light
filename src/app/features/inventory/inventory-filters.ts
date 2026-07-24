@@ -4,7 +4,7 @@ import { normalizeName } from '../../core/rolls';
 import type { RollAssessment } from '../../core/rolls';
 import type { ItemView } from '../../core/inventory';
 
-export type MatchFilter = 'god' | 'partial' | 'listed' | 'unlisted';
+export type MatchFilter = 'perfect' | 'god' | 'partial' | 'listed' | 'unlisted';
 
 export interface InventoryFilterState {
   readonly text: string;
@@ -45,6 +45,7 @@ export const ELEMENTS: readonly string[] = ['Kinetic', 'Arc', 'Solar', 'Void', '
 export const GEAR_TIERS: readonly number[] = [1, 2, 3, 4, 5];
 
 const MATCH_OPTIONS: readonly { readonly value: MatchFilter; readonly label: string }[] = [
+  { value: 'perfect', label: 'Perfect roll ★' },
   { value: 'god', label: 'God roll' },
   { value: 'partial', label: 'Partial match' },
   { value: 'listed', label: 'Listed' },
@@ -66,6 +67,7 @@ export function isEmptyFilter(state: InventoryFilterState): boolean {
 
 export function matchCategory(assessment: RollAssessment | null): MatchFilter {
   if (!assessment) return 'unlisted';
+  if (assessment.isPerfectRoll) return 'perfect';
   if (assessment.isGodRoll) return 'god';
   if (assessment.perk1Match || assessment.perk2Match) return 'partial';
   return 'listed';
@@ -89,7 +91,14 @@ export function matchesFilters(
   if (state.tiers.length > 0) {
     if (!assessment?.weapon.tier || !state.tiers.includes(assessment.weapon.tier)) return false;
   }
-  if (state.matches.length > 0 && !state.matches.includes(matchCategory(assessment))) return false;
+  if (state.matches.length > 0) {
+    const category = matchCategory(assessment);
+    // A perfect roll is still a god roll; selecting "God roll" includes both.
+    const matched = state.matches.some(
+      (wanted) => wanted === category || (wanted === 'god' && category === 'perfect'),
+    );
+    if (!matched) return false;
+  }
   if (state.types.length > 0) {
     if (!assessment || !state.types.includes(assessment.weapon.type)) return false;
   }
