@@ -726,6 +726,55 @@ button[type='submit']:disabled {
   font-size: 0.9rem;
 }
 
+.kondo-page-link {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.kondo-guards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.kondo-guards .chip-option {
+  align-items: baseline;
+}
+
+.kondo-guards strong {
+  color: var(--text);
+}
+
+/* Lock toggle in the detail header, beside the close button. */
+.detail-lock {
+  position: absolute;
+  top: 0.55rem;
+  right: 2.3rem;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  background: none;
+  border: none;
+  color: rgb(255 255 255 / 0.55);
+  cursor: pointer;
+}
+
+.detail-lock:hover {
+  color: rgb(255 255 255 / 0.9);
+}
+
+.detail-lock-on {
+  color: var(--accent);
+}
+
+.detail-lock-on:hover {
+  color: var(--accent);
+  filter: brightness(1.15);
+}
+
 .vault-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, var(--tile));

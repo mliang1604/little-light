@@ -77,6 +77,39 @@ const PLUG_POPOVER_WIDTH = 260;
                 <span class="detail-sub">x{{ detail().item.quantity }}</span>
               }
             </div>
+            @if (detail().item.instanceId) {
+              <button
+                type="button"
+                class="detail-lock"
+                [class.detail-lock-on]="detail().item.locked === true"
+                [attr.aria-pressed]="detail().item.locked === true"
+                [title]="
+                  detail().item.locked
+                    ? 'Unlock this item'
+                    : 'Lock this item — Kondo never moves locked weapons'
+                "
+                (click)="lockToggled.emit(!detail().item.locked)"
+              >
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  @if (detail().item.locked) {
+                    <path
+                      d="M3.7 5.4V3.7a2.3 2.3 0 0 1 4.6 0v1.7"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                    />
+                  } @else {
+                    <path
+                      d="M3.7 5.4V3.7a2.3 2.3 0 0 1 4.6 0"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                    />
+                  }
+                  <rect x="2.6" y="5.4" width="6.8" height="5" rx="1" fill="currentColor" />
+                </svg>
+              </button>
+            }
             <button type="button" class="detail-close" (click)="closed.emit()" aria-label="Close">
               ×
             </button>
@@ -233,6 +266,8 @@ export class ItemDetail {
   readonly roll = input<RollAssessment | null>(null);
   readonly breakers = input<readonly BreakerDef[]>([]);
   readonly closed = output<void>();
+  /** Emits the desired lock state; the page owns the API call and view update. */
+  readonly lockToggled = output<boolean>();
 
   protected readonly root = BUNGIE_ROOT;
   protected readonly position = signal<PopoverPosition | null>(null);

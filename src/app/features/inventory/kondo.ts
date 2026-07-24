@@ -28,18 +28,51 @@ export interface KondoDeal {
   readonly protectedCount: number;
 }
 
+/** Which classes of weapon the shard pile must never include. All on by default. */
+export interface KondoGuards {
+  readonly locked: boolean;
+  readonly exotic: boolean;
+  readonly crafted: boolean;
+  readonly godRoll: boolean;
+  readonly perfectRoll: boolean;
+  readonly sTier: boolean;
+}
+
+export const DEFAULT_GUARDS: KondoGuards = {
+  locked: true,
+  exotic: true,
+  crafted: true,
+  godRoll: true,
+  perfectRoll: true,
+  sTier: true,
+};
+
+export const GUARD_DEFS: readonly {
+  readonly key: keyof KondoGuards;
+  readonly label: string;
+  readonly description: string;
+}[] = [
+  { key: 'locked', label: 'Locked', description: 'Kondo never moves a locked weapon — not cleared, not dealt.' },
+  { key: 'exotic', label: 'Exotic', description: 'Exotics stay out of the shard pile.' },
+  { key: 'crafted', label: 'Crafted', description: 'Weapon levels are lost forever on dismantle.' },
+  { key: 'godRoll', label: 'God roll', description: 'Rolls the sheet calls god rolls.' },
+  { key: 'perfectRoll', label: 'Perfect roll', description: 'God rolls with the recommended barrel and mag.' },
+  { key: 'sTier', label: 'S-tier', description: 'Any roll of a weapon the sheet rates S.' },
+];
+
 /**
- * The floor under "the filter picks the pile": these are never dealt for
- * dismantling no matter what the filter matches. Locked items are dealt like
- * any other — the player unlocks in game before dismantling anyway.
+ * The floor under "the filter picks the pile": guarded classes are never
+ * dealt for dismantling no matter what the filter matches. Every guard can
+ * be switched off on the panel's safeguards page — deliberately, one by one.
  */
-export function isProtected({ item, roll }: KondoCandidate): boolean {
+export function isProtected({ item, roll }: KondoCandidate, guards: KondoGuards): boolean {
   return (
-    item.tier >= 6 || // exotic
-    item.crafted === true || // levels are lost forever
-    roll?.isGodRoll === true ||
-    roll?.isPerfectRoll === true ||
-    roll?.weapon.tier === 'S'
+    (guards.locked && item.locked === true) ||
+    (guards.exotic && item.tier >= 6) ||
+    (guards.crafted && item.crafted === true) ||
+    (guards.godRoll && roll?.isGodRoll === true) ||
+    (guards.perfectRoll && roll?.isPerfectRoll === true) ||
+    (guards.sTier && roll?.weapon.tier === 'S')
   );
 }
 
@@ -50,7 +83,10 @@ const WORST_FIRST = ['F', 'E', 'D', 'C', 'B', 'A'];
  * Deal order: weapons the sheet does not rate at all go first (endgame
  * filler), then rated weapons from F upward; within a tier, worse rank first.
  */
-export function rankJunk(candidates: readonly KondoCandidate[]): readonly KondoCandidate[] {
+export function rankJunk(
+  candidates: readonly KondoCandidate[],
+  guards: KondoGuards,
+): readonly KondoCandidate[] {
   const place = (c: KondoCandidate): number => {
     const tier = c.roll?.weapon.tier;
     if (!tier) return -1;
@@ -58,7 +94,7 @@ export function rankJunk(candidates: readonly KondoCandidate[]): readonly KondoC
     return index === -1 ? WORST_FIRST.length : index;
   };
   return candidates
-    .filter((c) => !isProtected(c))
+    .filter((c) => !isProtected(c, guards))
     .sort((a, b) => {
       const byTier = place(a) - place(b);
       if (byTier !== 0) return byTier;
@@ -72,8 +108,9 @@ export function rankJunk(candidates: readonly KondoCandidate[]): readonly KondoC
 export function planKondoDeal(
   candidates: readonly KondoCandidate[],
   spaceByBucket: ReadonlyMap<number, number>,
+  guards: KondoGuards,
 ): KondoDeal {
-  const ranked = rankJunk(candidates);
+  const ranked = rankJunk(candidates, guards);
   const space = new Map(spaceByBucket);
   const moves: ItemView[] = [];
   for (const { item } of ranked) {

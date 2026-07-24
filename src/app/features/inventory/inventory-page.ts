@@ -35,8 +35,14 @@ import type { InventoryView, ItemDetailView, ItemView } from '../../core/invento
 import type { BreakerDef, LoadedDefs } from '../../core/manifest.service';
 import type { RollAssessment } from '../../core/rolls';
 import { DragState, DropTarget } from './drop-target';
-import { CHARACTER_BUCKET_SPACE, WEAPON_BUCKET_HASHES, planKondoDeal } from './kondo';
-import type { KondoCandidate } from './kondo';
+import {
+  CHARACTER_BUCKET_SPACE,
+  DEFAULT_GUARDS,
+  GUARD_DEFS,
+  WEAPON_BUCKET_HASHES,
+  planKondoDeal,
+} from './kondo';
+import type { KondoCandidate, KondoGuards } from './kondo';
 import { ItemDetail } from './item-detail';
 import { ItemTile } from './item-tile';
 import type { ItemSelection } from './item-tile';
@@ -199,14 +205,51 @@ interface FilteredInventory {
                     Marie Kondo Mode
                     <span class="kondo-motto">keep what sparks joy — shard the rest</span>
                   </h3>
+                  @if (kondoPage() === 'safeguards') {
+                    <p class="kondo-note">
+                      Safeguards keep these classes out of the shard pile even when the filter
+                      matches them. Switch one off only if you mean it — whatever you unprotect,
+                      the dealer will happily send to be sharded.
+                    </p>
+                    <ul class="kondo-guards">
+                      @for (g of guardDefs; track g.key) {
+                        <li>
+                          <label class="chip-option">
+                            <input
+                              type="checkbox"
+                              [checked]="kondoGuards()[g.key]"
+                              (change)="toggleGuard(g.key)"
+                            />
+                            <span>
+                              <strong>{{ g.label }}</strong> — {{ g.description }}
+                            </span>
+                          </label>
+                        </li>
+                      }
+                    </ul>
+                    <button
+                      type="button"
+                      class="link-button kondo-page-link"
+                      (click)="kondoPage.set('steps')"
+                    >
+                      ‹ Back to the steps
+                    </button>
+                  } @else {
                   <p class="kondo-note">
                     Your <strong>current filter</strong> picks the shard pile from the vault, so
                     filter for junk (say, sheet tiers D–F) — never for your keepers.
                     @if (!filterActive()) {
                       <strong>No filter is set: the whole vault is fair game, worst first.</strong>
                     }
-                    As a safety net, equipped, exotic, crafted, god-roll, perfect-roll and S-tier
-                    weapons are never dealt no matter what the filter matches.
+                    As a safety net, {{ protectionSentence() }} weapons are never dealt no matter
+                    what the filter matches.
+                    @if (guardsOffCount() > 0) {
+                      <strong>
+                        {{ guardsOffCount() }}
+                        {{ guardsOffCount() === 1 ? 'safeguard is' : 'safeguards are' }} switched
+                        off.
+                      </strong>
+                    }
                     @if (kondoPlan().protectedCount > 0) {
                       ({{ kondoPlan().protectedCount }} protected
                       {{ kondoPlan().protectedCount === 1 ? 'match' : 'matches' }} skipped.)
@@ -272,6 +315,15 @@ interface FilteredInventory {
                       weapon, so a big vault takes a few minutes.
                     </span>
                   </div>
+                  <button
+                    type="button"
+                    class="link-button kondo-page-link"
+                    (click)="kondoPage.set('safeguards')"
+                  >
+                    Safeguards ({{ guardDefs.length - guardsOffCount() }}/{{ guardDefs.length }}
+                    on) ›
+                  </button>
+                  }
                   @if (kondoBusy(); as progress) {
                     <p class="kondo-progress" role="status">
                       {{ progress }}
@@ -385,6 +437,7 @@ interface FilteredInventory {
           [roll]="s.roll"
           [breakers]="s.breakers"
           (closed)="selected.set(null)"
+          (lockToggled)="toggleLock($event)"
         />
       }
     }
@@ -411,6 +464,9 @@ export class InventoryPage {
   protected readonly activeCharacterId = signal<string | null>(null);
   protected readonly kondoMode = signal(false);
   protected readonly kondoBusy = signal<string | null>(null);
+  protected readonly kondoPage = signal<'steps' | 'safeguards'>('steps');
+  protected readonly kondoGuards = signal<KondoGuards>(DEFAULT_GUARDS);
+  protected readonly guardDefs = GUARD_DEFS;
   private kondoCancelRequested = false;
   protected readonly bigVault = signal(false);
   protected readonly infiniteVault = signal(false);
@@ -491,14 +547,17 @@ export class InventoryPage {
 
   protected readonly filterActive = computed(() => !isEmptyFilter(this.filters()));
 
-  /** Every unequipped weapon on the active character — filter does not apply. */
+  /** Every unequipped weapon on the active character — filter does not apply,
+   *  but the locked safeguard does: Kondo never moves locked weapons. */
   protected readonly kondoClearItems = computed<readonly ItemView[]>(() => {
     const idx = this.activeCharIndex();
     const view = this.view();
     if (!view || idx < 0) return [];
+    const skipLocked = this.kondoGuards().locked;
     return view.rows
       .filter((row) => WEAPON_BUCKET_HASHES.has(row.hash))
-      .flatMap((row) => row.perCharacter[idx]?.stored ?? []);
+      .flatMap((row) => row.perCharacter[idx]?.stored ?? [])
+      .filter((item) => !(skipLocked && item.locked === true));
   });
 
   private readonly kondoSpace = computed<ReadonlyMap<number, number>>(() => {
@@ -526,8 +585,24 @@ export class InventoryPage {
   });
 
   protected readonly kondoPlan = computed(() =>
-    planKondoDeal(this.kondoCandidates(), this.kondoSpace()),
+    planKondoDeal(this.kondoCandidates(), this.kondoSpace(), this.kondoGuards()),
   );
+
+  protected readonly guardsOffCount = computed(
+    () => GUARD_DEFS.filter((g) => !this.kondoGuards()[g.key]).length,
+  );
+
+  /** "equipped, locked, exotic and crafted" — the active safeguards, as prose. */
+  protected readonly protectionSentence = computed(() => {
+    const guards = this.kondoGuards();
+    const names = [
+      'equipped',
+      ...GUARD_DEFS.filter((g) => guards[g.key]).map((g) => g.label.toLowerCase()),
+    ];
+    return names.length === 1
+      ? names[0]
+      : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  });
 
   /** Every owned weapon — equipped, stored, and vaulted — for the bulk lock buttons. */
   private readonly allWeapons = computed<readonly ItemView[]>(() => {
@@ -610,10 +685,58 @@ export class InventoryPage {
     this.kondoBusy.set('Stopping after the current weapon…');
   }
 
-  private async kondoLockRun(locked: boolean): Promise<void> {
+  protected toggleGuard(key: keyof KondoGuards): void {
+    this.kondoGuards.update((guards) => ({ ...guards, [key]: !guards[key] }));
+  }
+
+  protected async toggleLock(locked: boolean): Promise<void> {
+    const selected = this.selected();
+    if (!selected) return;
+    if (await this.setLockOne(selected.detail.item, locked)) {
+      this.selected.update((current) =>
+        current === selected
+          ? {
+              ...current,
+              detail: {
+                ...current.detail,
+                item: { ...current.detail.item, locked: locked || undefined },
+              },
+            }
+          : current,
+      );
+    }
+  }
+
+  /** One SetLockState call with the holding character as context — any
+   *  character works for vault items, but another character's item is
+   *  "not found". Updates the view on success. */
+  private async setLockOne(item: ItemView, locked: boolean): Promise<boolean> {
     const membership = this.account.selected();
-    const fallbackId = this.activeCharacterId() ?? this.view()?.characters[0]?.characterId;
-    if (!membership || !fallbackId) return;
+    const view = this.view();
+    const instanceId = item.instanceId;
+    const fallbackId = this.activeCharacterId() ?? view?.characters[0]?.characterId;
+    if (!membership || !view || !instanceId || !fallbackId) return false;
+    const source = locateItem(view, instanceId);
+    if (!source) return false;
+    const characterId = source.kind === 'character' ? source.characterId : fallbackId;
+    try {
+      await this.api.setLockState({
+        membershipType: membership.membershipType,
+        characterId,
+        instanceId,
+        locked,
+      });
+      const current = this.view();
+      if (current) this.view.set(applyLockState(current, instanceId, locked));
+      return true;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'The lock change failed.';
+      this.actionError.set(`${item.name}: ${message}`);
+      return false;
+    }
+  }
+
+  private async kondoLockRun(locked: boolean): Promise<void> {
     const items = locked ? this.unlockedWeapons() : this.lockedWeapons();
     const verb = locked ? 'Locking' : 'Unlocking';
     this.actionError.set(null);
@@ -621,28 +744,8 @@ export class InventoryPage {
     let done = 0;
     for (const item of items) {
       if (this.kondoCancelRequested) break;
-      const instanceId = item.instanceId;
-      const view = this.view();
-      if (!instanceId || !view) continue;
-      // SetLockState needs the holding character as context — any character
-      // works for vault items, but another character's item is "not found".
-      const source = locateItem(view, instanceId);
-      const characterId = source?.kind === 'character' ? source.characterId : fallbackId;
       this.kondoBusy.set(`${verb} ${done + 1} / ${items.length} — ${item.name}…`);
-      try {
-        await this.api.setLockState({
-          membershipType: membership.membershipType,
-          characterId,
-          instanceId,
-          locked,
-        });
-        const view = this.view();
-        if (view) this.view.set(applyLockState(view, instanceId, locked));
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'The lock change failed.';
-        this.actionError.set(`${item.name}: ${message}`);
-        break;
-      }
+      if (!(await this.setLockOne(item, locked))) break;
       done++;
     }
     this.kondoBusy.set(null);
