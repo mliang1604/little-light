@@ -1,6 +1,6 @@
 # Little Light
 
-A lightweight companion app for [Destiny 2](https://www.bungie.net/7/en/Destiny/NewLight): look up any Guardian by Bungie Name, or sign in with Bungie.net to see your own characters. Built with Angular and the [Bungie.net API](https://bungie-net.github.io/), deployed as a static site on GitHub Pages — no backend required.
+A lightweight [Destiny 2](https://www.bungie.net/7/en/Destiny/NewLight) god-roll inventory manager: sign in with Bungie.net and see your whole vault scored against TheAegisRelic's "Endgame Analysis" spreadsheet — filter for god rolls, inspect perks with community ratings, and track what's left to farm. Built with Angular and the [Bungie.net API](https://bungie-net.github.io/), deployed as a static site on GitHub Pages — no backend required.
 
 **Live:** <https://little-light.net/>
 
