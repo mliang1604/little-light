@@ -863,7 +863,8 @@ app-item-tile.perfect-roll .tile-god {
 
 .detail-panel {
   position: fixed;
-  width: min(340px, calc(100vw - 16px));
+  width: 340px;
+  max-width: calc(100vw - 16px);
   overflow-y: auto;
   background: rgb(16 20 27 / 0.94);
   -webkit-backdrop-filter: var(--glass-blur);

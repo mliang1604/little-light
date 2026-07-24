@@ -209,6 +209,7 @@ interface FilteredInventory {
           [detail]="s.detail"
           [anchor]="s.anchorEl"
           [roll]="s.roll"
+          [breaker]="s.breaker"
           (closed)="selected.set(null)"
         />
       }
@@ -234,6 +235,7 @@ export class InventoryPage {
     detail: ItemDetailView;
     anchorEl: HTMLElement;
     roll: RollAssessment | null;
+    breaker: number | null;
   } | null>(null);
 
   private defs: LoadedDefs | null = null;
@@ -315,9 +317,12 @@ export class InventoryPage {
     if (!defs || !profileData) return;
     const { item, anchorEl } = selection;
     let categories: readonly SocketCategoryInfo[] = [];
+    let breaker: number | null = null;
     if (item.instanceId) {
       try {
-        categories = (await this.api.getItemExtras(item.itemHash)).socketCategories;
+        const extras = await this.api.getItemExtras(item.itemHash);
+        categories = extras.socketCategories;
+        breaker = extras.breakerType ?? null;
       } catch {
         // Without the socket layout, every plug falls back to the mods list.
       }
@@ -333,6 +338,7 @@ export class InventoryPage {
       ),
       anchorEl,
       roll: this.rolls.assess(item),
+      breaker,
     });
   }
 

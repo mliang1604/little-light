@@ -41,7 +41,9 @@ type OwnedIndex = ReadonlyMap<string, readonly ItemView[]>;
   template: `
     <h2 class="shop-title">Shopping List</h2>
     <p class="lede">
-      The Endgame Analysis farm list.
+      The farm list from
+      <a href="https://linktr.ee/TheAegisRelic" target="_blank" rel="noopener">TheAegisRelic</a>'s
+      Endgame Analysis.
       @if (!auth.isSignedIn()) {
         Sign in to see what you already own.
       } @else {
