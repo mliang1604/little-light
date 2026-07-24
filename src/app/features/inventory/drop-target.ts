@@ -39,12 +39,14 @@ export class DropTarget implements OnDestroy {
 
   constructor() {
     this.zone.runOutsideAngular(() => {
+      this.el.addEventListener('dragenter', this.onDragEnter);
       this.el.addEventListener('dragover', this.onDragOver);
       this.el.addEventListener('drop', this.onDrop);
     });
   }
 
   ngOnDestroy(): void {
+    this.el.removeEventListener('dragenter', this.onDragEnter);
     this.el.removeEventListener('dragover', this.onDragOver);
     this.el.removeEventListener('drop', this.onDrop);
   }
@@ -52,6 +54,15 @@ export class DropTarget implements OnDestroy {
   private eligible(): boolean {
     return this.state.dragging()?.bucket === this.dropBucket();
   }
+
+  // The browser picks the drag cursor at target entry from dragenter: left
+  // uncancelled, it shows "no drop" until the next dragover dispatch (next
+  // pointer move, or a several-hundred-ms timer while the pointer is still).
+  private readonly onDragEnter = (event: DragEvent): void => {
+    if (!this.eligible()) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+  };
 
   private readonly onDragOver = (event: DragEvent): void => {
     if (!this.eligible()) return;
