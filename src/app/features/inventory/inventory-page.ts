@@ -15,6 +15,7 @@ import { RollsService } from '../../core/rolls.service';
 import {
   ENGRAM_CAPACITY,
   POSTMASTER_CAPACITY,
+  VAULT_CAPACITY,
   applyEquip,
   applyMove,
   buildInventoryView,
@@ -109,9 +110,31 @@ interface FilteredInventory {
                 <span class="inv-char-light">✦ {{ c.character.light }}</span>
               </header>
             }
-            <header class="inv-vault-header">
+            <header class="inv-vault-header" [class.big-vault]="bigVault()">
               <h2>Vault</h2>
-              <span class="inv-vault-count">{{ f.view.vaultTotal }}</span>
+              <span class="inv-vault-count">{{ f.view.vaultTotal }} / {{ vaultDenominator() }}</span>
+              <span class="vault-modes">
+                <button
+                  type="button"
+                  class="chip-button"
+                  [class.chip-on]="bigVault()"
+                  [attr.aria-pressed]="bigVault()"
+                  title="Makes the vault heading 300% bigger. That's it. That's the feature."
+                  (click)="bigVault.set(!bigVault())"
+                >
+                  Big Vault Mode
+                </button>
+                <button
+                  type="button"
+                  class="chip-button"
+                  [class.chip-on]="infiniteVault()"
+                  [attr.aria-pressed]="infiniteVault()"
+                  title="Unlimited vault space, achieved through the power of display formatting."
+                  (click)="infiniteVault.set(!infiniteVault())"
+                >
+                  More Vault Space
+                </button>
+              </span>
             </header>
 
             @for (pm of f.view.postmaster; track $index) {
@@ -272,6 +295,11 @@ export class InventoryPage {
   protected readonly view = signal<InventoryView | null>(null);
   protected readonly filters = signal<InventoryFilterState>(EMPTY_FILTERS);
   protected readonly pending = signal<ReadonlySet<string>>(new Set());
+  protected readonly bigVault = signal(false);
+  protected readonly infiniteVault = signal(false);
+  protected readonly vaultDenominator = computed(() =>
+    this.infiniteVault() ? '∞' : String(VAULT_CAPACITY),
+  );
   protected readonly selected = signal<{
     detail: ItemDetailView;
     anchorEl: HTMLElement;
