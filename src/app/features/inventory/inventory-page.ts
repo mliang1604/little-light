@@ -32,6 +32,8 @@ import type {
 import type { InventoryView, ItemDetailView, ItemView } from '../../core/inventory';
 import type { BreakerDef, LoadedDefs } from '../../core/manifest.service';
 import type { RollAssessment } from '../../core/rolls';
+import { DragState, DropTarget, dropKey } from './drop-target';
+import type { DropKind } from './drop-target';
 import { ItemDetail } from './item-detail';
 import { ItemTile } from './item-tile';
 import type { ItemSelection } from './item-tile';
@@ -39,9 +41,6 @@ import { EMPTY_FILTERS, InventoryFilters, isEmptyFilter, matchesFilters } from '
 import type { FilterFacets, InventoryFilterState } from './inventory-filters';
 
 const TIER_ORDER = ['S', 'A', 'B', 'C', 'D', 'E', 'F'];
-
-/** The three kinds of drop target a bucket row offers. */
-type DropKind = 'store' | 'equip' | 'vault';
 
 interface FilteredInventory {
   readonly view: InventoryView;
@@ -52,7 +51,8 @@ interface FilteredInventory {
 
 @Component({
   selector: 'app-inventory-page',
-  imports: [ItemTile, ItemDetail, InventoryFilters],
+  imports: [ItemTile, ItemDetail, InventoryFilters, DropTarget],
+  providers: [DragState],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (!auth.isSignedIn()) {
@@ -153,21 +153,23 @@ interface FilteredInventory {
               @for (cell of row.perCharacter; track $index; let charIndex = $index) {
                 <div
                   class="inv-cell"
+                  dropTarget="store"
+                  [dropBucket]="row.hash"
+                  [dropChar]="charIndex"
                   [class.drop-ok]="dropOk(row.hash)"
                   [class.drop-hover]="isDropHover('store', row.hash, charIndex)"
-                  (dragover)="onDragOver($event, row.hash, 'store', charIndex)"
-                  (dragleave)="onDragLeave($event, row.hash, 'store', charIndex)"
-                  (drop)="onDropToCharacter($event, row.hash, charIndex)"
+                  (dropped)="onDropToCharacter(row.hash, charIndex)"
                 >
                   <h3 class="inv-label">{{ row.label }}</h3>
                   <div class="inv-bucket-row">
                     <div
                       class="inv-equipped"
+                      dropTarget="equip"
+                      [dropBucket]="row.hash"
+                      [dropChar]="charIndex"
                       [class.drop-ok]="dropOk(row.hash)"
                       [class.drop-hover]="isDropHover('equip', row.hash, charIndex)"
-                      (dragover)="onDragOver($event, row.hash, 'equip', charIndex)"
-                      (dragleave)="onDragLeave($event, row.hash, 'equip', charIndex)"
-                      (drop)="onDropToEquip($event, row.hash, charIndex)"
+                      (dropped)="onDropToEquip(row.hash, charIndex)"
                     >
                       @if (cell.equipped; as equipped) {
                         <app-item-tile
@@ -187,7 +189,7 @@ interface FilteredInventory {
                           [movable]="true"
                           [busy]="isPending(stored.instanceId)"
                           (selected)="openDetail($event)"
-                          (dragStarted)="dragging.set($event)"
+                          (dragStarted)="drag.dragging.set($event)"
                           (dragEnded)="endDrag()"
                         />
                       }
@@ -197,11 +199,11 @@ interface FilteredInventory {
               }
               <div
                 class="inv-cell inv-vault-cell"
+                dropTarget="vault"
+                [dropBucket]="row.hash"
                 [class.drop-ok]="dropOk(row.hash)"
                 [class.drop-hover]="isDropHover('vault', row.hash)"
-                (dragover)="onDragOver($event, row.hash, 'vault')"
-                (dragleave)="onDragLeave($event, row.hash, 'vault')"
-                (drop)="onDropToVault($event, row.hash)"
+                (dropped)="onDropToVault(row.hash)"
               >
                 @if (row.vault.length > 0 || !f.active) {
                   <h3 class="inv-label">
@@ -215,7 +217,7 @@ interface FilteredInventory {
                         [movable]="true"
                         [busy]="isPending(stored.instanceId)"
                         (selected)="openDetail($event)"
-                        (dragStarted)="dragging.set($event)"
+                        (dragStarted)="drag.dragging.set($event)"
                         (dragEnded)="endDrag()"
                       />
                     }
@@ -264,6 +266,7 @@ export class InventoryPage {
   protected readonly manifest = inject(ManifestService);
   private readonly api = inject(BungieApiService);
   private readonly rolls = inject(RollsService);
+  protected readonly drag = inject(DragState);
 
   protected readonly classNames = CLASS_NAMES;
   protected readonly root = BUNGIE_ROOT;
@@ -274,8 +277,6 @@ export class InventoryPage {
   protected readonly actionError = signal<string | null>(null);
   protected readonly view = signal<InventoryView | null>(null);
   protected readonly filters = signal<InventoryFilterState>(EMPTY_FILTERS);
-  protected readonly dragging = signal<ItemView | null>(null);
-  protected readonly dropHover = signal<string | null>(null);
   protected readonly pending = signal<ReadonlySet<string>>(new Set());
   protected readonly selected = signal<{
     detail: ItemDetailView;
@@ -362,65 +363,37 @@ export class InventoryPage {
   }
 
   protected dropOk(bucketHash: number): boolean {
-    return this.dragging()?.bucket === bucketHash;
-  }
-
-  protected onDragOver(event: DragEvent, bucketHash: number, kind: DropKind, charIndex?: number): void {
-    if (!this.dropOk(bucketHash)) return;
-    event.preventDefault();
-    // The equip slot nests inside the character cell; without this the outer
-    // cell's dragover would overwrite the hover with its own key.
-    event.stopPropagation();
-    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
-    this.dropHover.set(this.dropKey(kind, bucketHash, charIndex));
-  }
-
-  protected onDragLeave(event: DragEvent, bucketHash: number, kind: DropKind, charIndex?: number): void {
-    // dragleave also fires when moving onto a child of the cell (tiles, labels).
-    const cell = event.currentTarget as HTMLElement;
-    if (event.relatedTarget instanceof Node && cell.contains(event.relatedTarget)) return;
-    const key = this.dropKey(kind, bucketHash, charIndex);
-    this.dropHover.update((current) => (current === key ? null : current));
+    return this.drag.dragging()?.bucket === bucketHash;
   }
 
   protected isDropHover(kind: DropKind, bucketHash: number, charIndex?: number): boolean {
-    return this.dropHover() === this.dropKey(kind, bucketHash, charIndex);
+    return this.drag.hover() === dropKey(kind, bucketHash, charIndex);
   }
 
   protected endDrag(): void {
-    this.dragging.set(null);
-    this.dropHover.set(null);
+    this.drag.end();
   }
 
-  private dropKey(kind: DropKind, bucketHash: number, charIndex?: number): string {
-    return `${kind}:${bucketHash}:${charIndex ?? ''}`;
-  }
-
-  protected onDropToVault(event: DragEvent, bucketHash: number): void {
-    event.preventDefault();
+  protected onDropToVault(bucketHash: number): void {
     const item = this.takeDragged(bucketHash);
     if (item) void this.moveItem(item, { kind: 'vault' });
   }
 
-  protected onDropToCharacter(event: DragEvent, bucketHash: number, charIndex: number): void {
-    event.preventDefault();
+  protected onDropToCharacter(bucketHash: number, charIndex: number): void {
     const characterId = this.view()?.characters[charIndex]?.characterId;
     const item = this.takeDragged(bucketHash);
     if (item && characterId) void this.moveItem(item, { kind: 'character', characterId });
   }
 
-  protected onDropToEquip(event: DragEvent, bucketHash: number, charIndex: number): void {
-    event.preventDefault();
-    event.stopPropagation();
+  protected onDropToEquip(bucketHash: number, charIndex: number): void {
     const characterId = this.view()?.characters[charIndex]?.characterId;
     const item = this.takeDragged(bucketHash);
     if (item && characterId) void this.moveItem(item, { kind: 'character', characterId }, true);
   }
 
   private takeDragged(bucketHash: number): ItemView | null {
-    const item = this.dragging();
-    this.dragging.set(null);
-    this.dropHover.set(null);
+    const item = this.drag.dragging();
+    this.drag.end();
     return item && item.bucket === bucketHash ? item : null;
   }
 
