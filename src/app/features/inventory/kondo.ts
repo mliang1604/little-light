@@ -52,7 +52,7 @@ export const GUARD_DEFS: readonly {
   readonly label: string;
   readonly description: string;
 }[] = [
-  { key: 'locked', label: 'Locked', description: 'Kondo never moves a locked weapon — not cleared, not dealt.' },
+  { key: 'locked', label: 'Locked', description: 'Locked weapons are never dealt to the shard pile; clearing still sends them home to the vault.' },
   { key: 'exotic', label: 'Exotic', description: 'Exotics stay out of the shard pile.' },
   { key: 'crafted', label: 'Crafted', description: 'Weapon levels are lost forever on dismantle.' },
   { key: 'godRoll', label: 'God roll', description: 'Rolls the sheet calls god rolls.' },
