@@ -679,9 +679,31 @@ app-item-tile.tile-busy {
   outline: 2px dashed rgb(245 220 86 / 0.45);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
-  transition:
-    background-color 130ms ease,
-    box-shadow 130ms ease;
+  position: relative;
+}
+
+/* The lock-on tint/glow lives on its own compositor layer and only its
+   opacity animates: painting these as background/box-shadow on the cell
+   re-rasterized every tile in it per frame, which at desktop resolutions
+   cost ~30-70ms a frame (measured) and lagged the highlight by seconds. */
+.inv-cell.drop-ok::before,
+.inv-equipped.drop-ok::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    140% 120% at 50% 0%,
+    rgb(245 220 86 / 0.13),
+    rgb(245 220 86 / 0.05) 60%,
+    rgb(245 220 86 / 0.03)
+  );
+  box-shadow: 0 0 20px rgb(245 220 86 / 0.18);
+  opacity: 0;
+  transition: opacity 100ms ease;
+  will-change: opacity;
+  pointer-events: none;
 }
 
 /* The cell the drag is currently over: solid gold lock-on with a soft glow. */
@@ -689,10 +711,11 @@ app-item-tile.tile-busy {
 .inv-equipped.drop-hover {
   outline-style: solid;
   outline-color: var(--accent);
-  background-color: rgb(245 220 86 / 0.07);
-  box-shadow:
-    0 0 20px rgb(245 220 86 / 0.18),
-    inset 0 0 14px rgb(245 220 86 / 0.06);
+}
+
+.inv-cell.drop-hover::before,
+.inv-equipped.drop-hover::before {
+  opacity: 1;
 }
 
 .action-error {

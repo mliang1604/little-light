@@ -49,18 +49,33 @@ export class DropTarget implements OnDestroy {
   private readonly zone = inject(NgZone);
   private readonly el: HTMLElement = inject(ElementRef).nativeElement;
 
+  /**
+   * Nesting depth of the current drag inside this cell. dragenter fires for a
+   * child before dragleave fires for its sibling, so while the pointer stays
+   * anywhere in the cell the count never reaches zero. This is the reliable
+   * way to detect "actually left" — dragleave's relatedTarget can be null
+   * during native drags, and trusting it re-triggers the hover per tile.
+   */
+  private depth = 0;
+
   constructor() {
     this.zone.runOutsideAngular(() => {
+      this.el.addEventListener('dragenter', this.onDragEnter);
       this.el.addEventListener('dragover', this.onDragOver);
       this.el.addEventListener('dragleave', this.onDragLeave);
       this.el.addEventListener('drop', this.onDrop);
+      // A drag can end anywhere (drop elsewhere, Esc); dragend is the one
+      // event guaranteed to close it out, so it resets the depth count.
+      document.addEventListener('dragend', this.onDragEnd, true);
     });
   }
 
   ngOnDestroy(): void {
+    this.el.removeEventListener('dragenter', this.onDragEnter);
     this.el.removeEventListener('dragover', this.onDragOver);
     this.el.removeEventListener('dragleave', this.onDragLeave);
     this.el.removeEventListener('drop', this.onDrop);
+    document.removeEventListener('dragend', this.onDragEnd, true);
   }
 
   private eligible(): boolean {
@@ -82,16 +97,28 @@ export class DropTarget implements OnDestroy {
     if (this.state.hover() !== key) this.zone.run(() => this.state.hover.set(key));
   };
 
-  private readonly onDragLeave = (event: DragEvent): void => {
-    // dragleave also fires when moving onto a child of the cell (tiles, labels).
-    if (event.relatedTarget instanceof Node && this.el.contains(event.relatedTarget)) return;
-    if (this.state.hover() === this.key()) this.zone.run(() => this.state.hover.set(null));
+  private readonly onDragEnter = (event: DragEvent): void => {
+    if (!this.eligible()) return;
+    event.preventDefault();
+    this.depth++;
+  };
+
+  private readonly onDragLeave = (): void => {
+    if (this.depth > 0) this.depth--;
+    if (this.depth === 0 && this.state.hover() === this.key()) {
+      this.zone.run(() => this.state.hover.set(null));
+    }
   };
 
   private readonly onDrop = (event: DragEvent): void => {
     if (!this.eligible()) return;
     event.preventDefault();
     event.stopPropagation();
+    this.depth = 0;
     this.zone.run(() => this.dropped.emit());
+  };
+
+  private readonly onDragEnd = (): void => {
+    this.depth = 0;
   };
 }
