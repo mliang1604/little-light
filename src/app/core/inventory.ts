@@ -3,6 +3,7 @@ import type {
   DestinyFullProfile,
   DestinyItemComponent,
   DestinyItemInstance,
+  DestinyItemPerksComponent,
   DestinyItemReusablePlugs,
   DestinyItemSocketsComponent,
   SocketCategoryInfo,
@@ -24,8 +25,8 @@ export interface ItemView {
   readonly bucket: number;
   /** DamageType enum value; 0/absent for armor and non-weapons. */
   readonly damageType?: number;
-  /** Intrinsic champion breaker: 1 Anti-Barrier, 2 Overload, 3 Unstoppable. */
-  readonly breakerType?: number;
+  /** Champion breakers on this roll (1 Shield Piercing, 2 Disruption, 3 Stagger). */
+  readonly breakerTypes?: readonly number[];
   /** Option names per socket (plugged + reusable), for roll matching and perk search. */
   readonly socketOptionNames?: readonly (readonly string[])[];
 }
@@ -85,26 +86,25 @@ export const POSTMASTER_CAPACITY = 21;
 
 const FALLBACK_DEF: ItemDefLite = { name: 'Unknown item', tier: 0, bucket: 0, itemType: '' };
 
-/**
- * Sandbox rules the API does not express per item (verified: definitions and
- * instances carry breakers only for intrinsic exotics). Same approach as DIM's
- * hardcoded tables; extend as the sandbox changes.
- */
-const WEAPON_TYPE_BREAKERS: Readonly<Record<string, number>> = {
-  Glaive: 3, // shield bash staggers Unstoppables
-};
-
 type Instances = Readonly<Record<string, DestinyItemInstance>>;
 
 type SocketsMap = Readonly<Record<string, DestinyItemSocketsComponent>>;
 type ReusableMap = Readonly<Record<string, DestinyItemReusablePlugs>>;
+type PerksMap = Readonly<Record<string, DestinyItemPerksComponent>>;
+
+export interface ItemViewContext {
+  readonly sockets?: SocketsMap;
+  readonly reusable?: ReusableMap;
+  readonly perks?: PerksMap;
+  /** Sandbox perk hash → breaker enum, from the manifest's sandbox perk table. */
+  readonly breakerPerks?: ReadonlyMap<number, number>;
+}
 
 export function toItemView(
   item: DestinyItemComponent,
   defs: ItemDefs,
   instances: Instances,
-  socketsMap?: SocketsMap,
-  reusableMap?: ReusableMap,
+  context: ItemViewContext = {},
 ): ItemView {
   const def = defs.get(item.itemHash) ?? FALLBACK_DEF;
   const instance = item.itemInstanceId ? instances[item.itemInstanceId] : undefined;
@@ -122,10 +122,39 @@ export function toItemView(
     itemType: def.itemType,
     bucket: def.bucket,
     damageType: instance?.damageType || undefined,
-    breakerType:
-      def.breaker || WEAPON_TYPE_BREAKERS[def.itemType] || instance?.breakerType || undefined,
-    socketOptionNames: buildSocketOptionNames(item.itemInstanceId, defs, socketsMap, reusableMap),
+    breakerTypes: resolveBreakers(item.itemInstanceId, def, instance, context),
+    socketOptionNames: buildSocketOptionNames(
+      item.itemInstanceId,
+      defs,
+      context.sockets,
+      context.reusable,
+    ),
   };
+}
+
+/**
+ * Live sandbox perks (component 302) are the authoritative source — every
+ * weapon's frame grants a champion perk in the current sandbox. Definition
+ * and instance breakers remain as fallbacks for intrinsics.
+ */
+function resolveBreakers(
+  instanceId: string | undefined,
+  def: ItemDefLite,
+  instance: DestinyItemInstance | undefined,
+  context: ItemViewContext,
+): readonly number[] | undefined {
+  if (instanceId && context.perks && context.breakerPerks) {
+    const found = new Set<number>();
+    for (const perk of context.perks[instanceId]?.perks ?? []) {
+      if (!perk.isActive || perk.visible === false) continue;
+      const breaker = context.breakerPerks.get(perk.perkHash);
+      if (breaker) found.add(breaker);
+    }
+    if (found.size > 0) return [...found].sort((a, b) => a - b);
+  }
+  if (def.breaker) return [def.breaker];
+  const fallback = instance?.breakerType;
+  return fallback ? [fallback] : undefined;
 }
 
 function buildSocketOptionNames(
@@ -318,14 +347,21 @@ export function composePlugDescription(
   return unique.length > 0 ? unique.join('\n\n') : itemDescription;
 }
 
-export function buildInventoryView(profile: DestinyFullProfile, defs: ItemDefs): InventoryView {
+export function buildInventoryView(
+  profile: DestinyFullProfile,
+  defs: ItemDefs,
+  breakerPerks?: ReadonlyMap<number, number>,
+): InventoryView {
   const instances = profile.itemComponents.instances.data ?? {};
   const equipment = profile.characterEquipment.data ?? {};
   const inventories = profile.characterInventories.data ?? {};
-  const socketsMap = profile.itemComponents.sockets?.data;
-  const reusableMap = profile.itemComponents.reusablePlugs?.data;
-  const view = (item: DestinyItemComponent) =>
-    toItemView(item, defs, instances, socketsMap, reusableMap);
+  const context: ItemViewContext = {
+    sockets: profile.itemComponents.sockets?.data,
+    reusable: profile.itemComponents.reusablePlugs?.data,
+    perks: profile.itemComponents.perks?.data,
+    breakerPerks,
+  };
+  const view = (item: DestinyItemComponent) => toItemView(item, defs, instances, context);
 
   const characters: CharacterInfo[] = Object.entries(profile.characters.data ?? {})
     .sort(([, a], [, b]) => Date.parse(b.dateLastPlayed) - Date.parse(a.dateLastPlayed))

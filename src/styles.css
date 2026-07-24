@@ -371,11 +371,22 @@ button[type='submit']:disabled {
 /* Inventory filter bar */
 
 .filter-bar {
+  /* Pinned just below the sticky masthead so filters never scroll away. */
+  position: sticky;
+  top: 4.5rem;
+  z-index: 15;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.05)),
+    rgb(13 17 24 / 0.88);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
 }
 
 .filter-text {
@@ -914,12 +925,19 @@ app-item-tile.perfect-roll .tile-god {
   color: rgb(255 255 255 / 0.75);
 }
 
+.detail-breakers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.55rem 0.85rem 0;
+}
+
 .detail-breaker {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.7rem;
-  padding: 0.1rem 0.45rem;
+  font-size: 0.72rem;
+  padding: 0.12rem 0.5rem;
   border: 1px solid rgb(232 177 60 / 0.6);
   border-radius: 999px;
   color: #e8c96a;
@@ -1085,6 +1103,11 @@ app-item-tile.perfect-roll .tile-god {
   flex-wrap: wrap;
   gap: 0.35rem;
   padding: 0.2rem 0.85rem 0.85rem;
+}
+
+/* Mod art is square in the API — keep mod tiles square, perks stay circular. */
+.detail-plugs .plug {
+  border-radius: 6px;
 }
 
 .plug {

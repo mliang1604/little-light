@@ -30,8 +30,8 @@ const SHEET_WEAPON: SheetWeapon = {
   tier: 'S',
   rank: 1,
   columns: {
-    barrel: [],
-    mag: [],
+    barrel: ['Fluted Barrel'],
+    mag: ['Alloy Magazine'],
     perk1: ['Repulsor Brace'],
     perk2: ['Destabilizing Rounds'],
     origin: [],
@@ -44,9 +44,14 @@ function filters(overrides: Partial<InventoryFilterState>): InventoryFilterState
 
 const item = itemView({});
 const god = evaluateRoll(item.socketOptionNames, SHEET_WEAPON);
+const perfect = evaluateRoll(
+  [['Fluted Barrel'], ['Alloy Magazine'], ['Repulsor Brace'], ['Destabilizing Rounds']],
+  SHEET_WEAPON,
+);
 
 describe('matchCategory', () => {
-  it('categorizes god, partial, listed, and unlisted', () => {
+  it('categorizes perfect, god, partial, listed, and unlisted', () => {
+    expect(matchCategory(perfect)).toBe('perfect');
     expect(matchCategory(god)).toBe('god');
     expect(matchCategory(evaluateRoll([['Repulsor Brace']], SHEET_WEAPON))).toBe('partial');
     expect(matchCategory(evaluateRoll([['Frenzy']], SHEET_WEAPON))).toBe('listed');
@@ -76,6 +81,12 @@ describe('matchesFilters', () => {
     expect(matchesFilters(item, god, filters({ matches: ['god'] }))).toBe(true);
     expect(matchesFilters(item, null, filters({ matches: ['god'] }))).toBe(false);
     expect(matchesFilters(item, null, filters({ matches: ['unlisted'] }))).toBe(true);
+  });
+
+  it('treats perfect rolls as god rolls, but not vice versa', () => {
+    expect(matchesFilters(item, perfect, filters({ matches: ['perfect'] }))).toBe(true);
+    expect(matchesFilters(item, perfect, filters({ matches: ['god'] }))).toBe(true);
+    expect(matchesFilters(item, god, filters({ matches: ['perfect'] }))).toBe(false);
   });
 
   it('filters by element, slot, and gear tier from the item itself', () => {

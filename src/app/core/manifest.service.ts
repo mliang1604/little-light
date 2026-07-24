@@ -29,6 +29,8 @@ export interface LoadedDefs {
   readonly socketCategoryNames: ReadonlyMap<number, string>;
   /** Keyed by breaker enum value (1–3), with official names and icons. */
   readonly breakers: ReadonlyMap<number, BreakerDef>;
+  /** Sandbox perk hash → breaker enum, for the frame-granted champion perks. */
+  readonly breakerPerks: ReadonlyMap<number, number>;
 }
 
 export type ManifestState =
@@ -61,9 +63,18 @@ const ITEM_DEFS_KEY = 'item-defs';
 const STAT_DEFS_KEY = 'stat-defs';
 const SOCKET_CATEGORY_DEFS_KEY = 'socket-category-defs';
 const BREAKER_DEFS_KEY = 'breaker-defs';
+const BREAKER_PERKS_KEY = 'breaker-perk-map';
 /** Bump when the trimmed shapes change so stale caches re-trim. */
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 const PROGRESS_STEP_BYTES = 2 * 1024 * 1024;
+
+/** "[Shield-Piercing] Barrier" etc. — the bracket token names the breaker verb. */
+const BREAKER_PERK_PATTERN = /^\[(Shield-Piercing|Disruption|Stagger)\]/;
+const BREAKER_TOKEN_ENUM: Readonly<Record<string, number>> = {
+  'Shield-Piercing': 1,
+  Disruption: 2,
+  Stagger: 3,
+};
 
 @Injectable({ providedIn: 'root' })
 export class ManifestService {
@@ -98,14 +109,21 @@ export class ManifestService {
 
     const cachedMeta = await idbGet<{ version: string; schema?: number }>(META_KEY);
     if (cachedMeta?.version === info.version && cachedMeta.schema === SCHEMA_VERSION) {
-      const [items, statNames, socketCategoryNames, breakers] = await Promise.all([
+      const [items, statNames, socketCategoryNames, breakers, breakerPerks] = await Promise.all([
         idbGet<Map<number, ItemDefLite>>(ITEM_DEFS_KEY),
         idbGet<Map<number, string>>(STAT_DEFS_KEY),
         idbGet<Map<number, string>>(SOCKET_CATEGORY_DEFS_KEY),
         idbGet<Map<number, BreakerDef>>(BREAKER_DEFS_KEY),
+        idbGet<Map<number, number>>(BREAKER_PERKS_KEY),
       ]);
-      if (items?.size && statNames?.size && socketCategoryNames?.size && breakers?.size) {
-        return { items, statNames, socketCategoryNames, breakers };
+      if (
+        items?.size &&
+        statNames?.size &&
+        socketCategoryNames?.size &&
+        breakers?.size &&
+        breakerPerks?.size
+      ) {
+        return { items, statNames, socketCategoryNames, breakers, breakerPerks };
       }
     }
 
@@ -118,6 +136,9 @@ export class ManifestService {
     const breakers = trimBreakerDefs(
       await fetchJson<Record<string, RawBreakerDef>>(BUNGIE_ROOT + info.breakerDefPath),
     );
+    const breakerPerks = trimBreakerPerkMap(
+      await fetchJson<Record<string, RawNamedDef>>(BUNGIE_ROOT + info.sandboxPerkDefPath),
+    );
     const rawItems = await this.download(BUNGIE_ROOT + info.itemLitePath);
     this.state.set({ kind: 'processing' });
     const items = trimDefs(rawItems);
@@ -125,8 +146,9 @@ export class ManifestService {
     await idbSet(STAT_DEFS_KEY, statNames);
     await idbSet(SOCKET_CATEGORY_DEFS_KEY, socketCategoryNames);
     await idbSet(BREAKER_DEFS_KEY, breakers);
+    await idbSet(BREAKER_PERKS_KEY, breakerPerks);
     await idbSet(META_KEY, { version: info.version, schema: SCHEMA_VERSION });
-    return { items, statNames, socketCategoryNames, breakers };
+    return { items, statNames, socketCategoryNames, breakers, breakerPerks };
   }
 
   private async download(url: string): Promise<Record<string, RawItemDef>> {
@@ -189,6 +211,16 @@ function trimBreakerDefs(raw: Readonly<Record<string, RawBreakerDef>>): Map<numb
     if (def.enumValue != null && name) {
       map.set(def.enumValue, { name, icon: def.displayProperties?.icon });
     }
+  }
+  return map;
+}
+
+function trimBreakerPerkMap(raw: Readonly<Record<string, RawNamedDef>>): Map<number, number> {
+  const map = new Map<number, number>();
+  for (const [hash, def] of Object.entries(raw)) {
+    const token = BREAKER_PERK_PATTERN.exec(def.displayProperties?.name ?? '')?.[1];
+    const enumValue = token ? BREAKER_TOKEN_ENUM[token] : undefined;
+    if (enumValue) map.set(Number(hash), enumValue);
   }
   return map;
 }
