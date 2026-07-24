@@ -10,13 +10,14 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { BREAKER_NAMES, BUNGIE_ROOT } from '../../core/bungie';
+import { BUNGIE_ROOT } from '../../core/bungie';
 import { BungieApiService } from '../../core/bungie-api.service';
 import { RollsService } from '../../core/rolls.service';
 import { composePlugDescription } from '../../core/inventory';
 import { normalizeName } from '../../core/rolls';
 import type { RollAssessment, SheetPerk } from '../../core/rolls';
 import type { ItemDetailView, ItemPlugView } from '../../core/inventory';
+import type { BreakerDef } from '../../core/manifest.service';
 
 /** Viewport-fixed placement recomputed from the anchor element on every scroll. */
 export interface PopoverPosition {
@@ -72,8 +73,13 @@ const PLUG_POPOVER_WIDTH = 260;
               @if (detail().item.gearTier; as gearTier) {
                 <span class="detail-sub">Tier {{ gearTier }}</span>
               }
-              @if (breakerName(); as breaker) {
-                <span class="detail-breaker">{{ breaker }}</span>
+              @if (breaker(); as b) {
+                <span class="detail-breaker" [title]="b.name">
+                  @if (b.icon; as icon) {
+                    <img class="detail-breaker-icon" [src]="root + icon" alt="" />
+                  }
+                  {{ b.name }}
+                </span>
               }
               @if (detail().item.quantity > 1) {
                 <span class="detail-sub">x{{ detail().item.quantity }}</span>
@@ -220,7 +226,7 @@ export class ItemDetail {
   readonly detail = input.required<ItemDetailView>();
   readonly anchor = input.required<HTMLElement>();
   readonly roll = input<RollAssessment | null>(null);
-  readonly breaker = input<number | null>(null);
+  readonly breaker = input<BreakerDef | null>(null);
   readonly closed = output<void>();
 
   protected readonly root = BUNGIE_ROOT;
@@ -230,10 +236,6 @@ export class ItemDetail {
   private readonly api = inject(BungieApiService);
   private readonly rolls = inject(RollsService);
   private plugAnchor: HTMLElement | null = null;
-
-  protected readonly breakerName = computed(
-    () => BREAKER_NAMES[this.breaker() ?? this.detail().item.breakerType ?? 0],
-  );
 
   /** Wide enough for every perk column, within viewport-friendly bounds. */
   protected readonly panelWidth = computed(() => {

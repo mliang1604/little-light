@@ -133,9 +133,9 @@ export const RACE_NAMES: Readonly<Record<number, string>> = {
 };
 
 export const BREAKER_NAMES: Readonly<Record<number, string>> = {
-  1: 'Anti-Barrier',
-  2: 'Overload',
-  3: 'Unstoppable',
+  1: 'Shield Piercing',
+  2: 'Disruption',
+  3: 'Stagger',
 };
 
 export const DAMAGE_TYPE_NAMES: Readonly<Record<number, string>> = {
