@@ -596,6 +596,23 @@ button[type='submit']:disabled {
   color: var(--text-dim);
 }
 
+.vault-modes {
+  display: inline-flex;
+  gap: 0.4rem;
+  margin-left: 0.5rem;
+}
+
+/* Big Vault Mode: the heading is 300% larger. That is the entire feature. */
+.inv-vault-header.big-vault {
+  height: auto;
+  min-height: 52px;
+}
+
+.inv-vault-header.big-vault h2,
+.inv-vault-header.big-vault .inv-vault-count {
+  font-size: 300%;
+}
+
 .vault-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, var(--tile));

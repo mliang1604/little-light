@@ -83,6 +83,7 @@ const POSTMASTER_BUCKET = 215593132;
 
 export const ENGRAM_CAPACITY = 10;
 export const POSTMASTER_CAPACITY = 21;
+export const VAULT_CAPACITY = 1300;
 
 const FALLBACK_DEF: ItemDefLite = { name: 'Unknown item', tier: 0, bucket: 0, itemType: '' };
 
