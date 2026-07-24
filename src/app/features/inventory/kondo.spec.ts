@@ -1,4 +1,4 @@
-import { isProtected, planKondoDeal, rankJunk } from './kondo';
+import { DEFAULT_GUARDS, isProtected, planKondoDeal, rankJunk } from './kondo';
 import type { KondoCandidate, KondoRoll } from './kondo';
 import type { ItemView } from '../../core/inventory';
 
@@ -28,19 +28,31 @@ function roll(tier: string | undefined, rank?: number, flags: Partial<KondoRoll>
 }
 
 describe('isProtected', () => {
-  it('shields exotics, crafted weapons, god and perfect rolls, and S tiers', () => {
-    expect(isProtected({ item: weapon('exotic', { tier: 6 }), roll: null })).toBe(true);
-    expect(isProtected({ item: weapon('crafted', { crafted: true }), roll: null })).toBe(true);
-    expect(isProtected({ item: weapon('god'), roll: roll('B', 1, { isGodRoll: true }) })).toBe(true);
-    expect(
-      isProtected({ item: weapon('perfect'), roll: roll('B', 1, { isPerfectRoll: true }) }),
-    ).toBe(true);
-    expect(isProtected({ item: weapon('s-tier'), roll: roll('S', 4) })).toBe(true);
+  const guard = (c: KondoCandidate) => isProtected(c, DEFAULT_GUARDS);
+
+  it('shields locked, exotic, crafted, god and perfect rolls, and S tiers by default', () => {
+    expect(guard({ item: weapon('locked', { locked: true }), roll: null })).toBe(true);
+    expect(guard({ item: weapon('exotic', { tier: 6 }), roll: null })).toBe(true);
+    expect(guard({ item: weapon('crafted', { crafted: true }), roll: null })).toBe(true);
+    expect(guard({ item: weapon('god'), roll: roll('B', 1, { isGodRoll: true }) })).toBe(true);
+    expect(guard({ item: weapon('perfect'), roll: roll('B', 1, { isPerfectRoll: true }) })).toBe(
+      true,
+    );
+    expect(guard({ item: weapon('s-tier'), roll: roll('S', 4) })).toBe(true);
   });
 
   it('leaves ordinary and unrated legendaries eligible', () => {
-    expect(isProtected({ item: weapon('plain'), roll: roll('F') })).toBe(false);
-    expect(isProtected({ item: weapon('unrated'), roll: null })).toBe(false);
+    expect(guard({ item: weapon('plain'), roll: roll('F') })).toBe(false);
+    expect(guard({ item: weapon('unrated'), roll: null })).toBe(false);
+  });
+
+  it('stops shielding a class when its guard is switched off', () => {
+    const noLocked = { ...DEFAULT_GUARDS, locked: false };
+    expect(isProtected({ item: weapon('locked', { locked: true }), roll: null }, noLocked)).toBe(
+      false,
+    );
+    const noExotic = { ...DEFAULT_GUARDS, exotic: false };
+    expect(isProtected({ item: weapon('exotic', { tier: 6 }), roll: null }, noExotic)).toBe(false);
   });
 });
 
@@ -54,7 +66,7 @@ describe('rankJunk', () => {
       { item: weapon('d-rank9'), roll: roll('D', 9) },
       { item: weapon('s-tier'), roll: roll('S', 1) },
     ];
-    expect(rankJunk(candidates).map((c) => c.item.name)).toEqual([
+    expect(rankJunk(candidates, DEFAULT_GUARDS).map((c) => c.item.name)).toEqual([
       'unrated',
       'f-tier',
       'd-rank9',
@@ -77,7 +89,7 @@ describe('planKondoDeal', () => {
       [KINETIC, 2],
       [ENERGY, 9],
     ]);
-    const deal = planKondoDeal(candidates, space);
+    const deal = planKondoDeal(candidates, space, DEFAULT_GUARDS);
     // e1 and k1 tie at tier F with no rank, so the name tie-break puts e1 first;
     // k3 stays behind because kinetic only has two free slots.
     expect(deal.moves.map((m) => m.instanceId)).toEqual(['e1', 'k1', 'k2']);
@@ -85,7 +97,7 @@ describe('planKondoDeal', () => {
   });
 
   it('deals nothing into buckets with no recorded space', () => {
-    const deal = planKondoDeal([{ item: weapon('k1'), roll: roll('F') }], new Map());
+    const deal = planKondoDeal([{ item: weapon('k1'), roll: roll('F') }], new Map(), DEFAULT_GUARDS);
     expect(deal.moves).toEqual([]);
   });
 });
