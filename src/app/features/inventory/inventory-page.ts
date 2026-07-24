@@ -159,67 +159,6 @@ interface FilteredInventory {
               </span>
             </header>
 
-            @if (kondoMode() && activeCharacterId()) {
-              <section class="kondo-panel">
-                <h3 class="kondo-title">
-                  Marie Kondo Mode
-                  <span class="kondo-motto">keep what sparks joy — shard the rest</span>
-                </h3>
-                <p class="kondo-note">
-                  Your <strong>current filter</strong> picks the shard pile from the vault, so
-                  filter for junk (say, sheet tiers D–F) — never for your keepers.
-                  @if (!filterActive()) {
-                    <strong>No filter is set: the whole vault is fair game, worst first.</strong>
-                  }
-                  As a safety net, equipped, exotic, god-roll, perfect-roll and S-tier weapons are
-                  never dealt no matter what the filter matches.
-                  @if (kondoPlan().protectedCount > 0) {
-                    ({{ kondoPlan().protectedCount }} protected
-                    {{ kondoPlan().protectedCount === 1 ? 'match' : 'matches' }} skipped.)
-                  }
-                </p>
-                <ol class="kondo-steps">
-                  <li>
-                    <button
-                      type="button"
-                      (click)="kondoClear()"
-                      [disabled]="kondoBusy() !== null || kondoClearItems().length === 0"
-                    >
-                      Clear {{ kondoClearItems().length }} to vault
-                    </button>
-                    <span>
-                      Send every unequipped weapon on your {{ activeClassName() }} to the vault.
-                    </span>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      (click)="kondoDeal()"
-                      [disabled]="kondoBusy() !== null || kondoPlan().moves.length === 0"
-                    >
-                      Deal {{ kondoPlan().moves.length }} junk
-                    </button>
-                    <span>
-                      Fill the freed slots with the least-wanted filtered weapons — sheet-unrated
-                      first, then worst-rated upward.
-                    </span>
-                  </li>
-                  <li>
-                    <button type="button" (click)="kondoRefresh()" [disabled]="kondoBusy() !== null">
-                      Dismantled — refresh
-                    </button>
-                    <span>
-                      In game, dismantle everything unequipped on your {{ activeClassName() }}
-                      (unlock first if needed), then refresh here and deal the next round.
-                    </span>
-                  </li>
-                </ol>
-                @if (kondoBusy(); as progress) {
-                  <p class="kondo-progress" role="status">{{ progress }}</p>
-                }
-              </section>
-            }
-
             @for (pm of f.view.postmaster; track $index) {
               <div class="inv-cell">
                 <h3 class="inv-label">
@@ -252,7 +191,72 @@ interface FilteredInventory {
                 </div>
               </div>
             }
-            <div class="inv-cell inv-vault-cell"></div>
+            <div class="inv-cell inv-vault-cell">
+              @if (kondoMode() && activeCharacterId()) {
+                <section class="kondo-panel">
+                  <h3 class="kondo-title">
+                    Marie Kondo Mode
+                    <span class="kondo-motto">keep what sparks joy — shard the rest</span>
+                  </h3>
+                  <p class="kondo-note">
+                    Your <strong>current filter</strong> picks the shard pile from the vault, so
+                    filter for junk (say, sheet tiers D–F) — never for your keepers.
+                    @if (!filterActive()) {
+                      <strong>No filter is set: the whole vault is fair game, worst first.</strong>
+                    }
+                    As a safety net, equipped, exotic, god-roll, perfect-roll and S-tier weapons are
+                    never dealt no matter what the filter matches.
+                    @if (kondoPlan().protectedCount > 0) {
+                      ({{ kondoPlan().protectedCount }} protected
+                      {{ kondoPlan().protectedCount === 1 ? 'match' : 'matches' }} skipped.)
+                    }
+                  </p>
+                  <ol class="kondo-steps">
+                    <li>
+                      <button
+                        type="button"
+                        (click)="kondoClear()"
+                        [disabled]="kondoBusy() !== null || kondoClearItems().length === 0"
+                      >
+                        Clear {{ kondoClearItems().length }} to vault
+                      </button>
+                      <span>
+                        Send every unequipped weapon on your {{ activeClassName() }} to the vault.
+                      </span>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        (click)="kondoDeal()"
+                        [disabled]="kondoBusy() !== null || kondoPlan().moves.length === 0"
+                      >
+                        Deal {{ kondoPlan().moves.length }} junk
+                      </button>
+                      <span>
+                        Fill the freed slots with the least-wanted filtered weapons — sheet-unrated
+                        first, then worst-rated upward.
+                      </span>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        (click)="kondoRefresh()"
+                        [disabled]="kondoBusy() !== null"
+                      >
+                        Dismantled — refresh
+                      </button>
+                      <span>
+                        In game, dismantle everything unequipped on your {{ activeClassName() }}
+                        (unlock first if needed), then refresh here and deal the next round.
+                      </span>
+                    </li>
+                  </ol>
+                  @if (kondoBusy(); as progress) {
+                    <p class="kondo-progress" role="status">{{ progress }}</p>
+                  }
+                </section>
+              }
+            </div>
 
             @for (row of f.view.rows; track row.hash) {
               @for (cell of row.perCharacter; track $index; let charIndex = $index) {

@@ -624,10 +624,10 @@ button[type='submit']:disabled {
   font-size: 300%;
 }
 
-/* Marie Kondo mode — the guided shard-pile panel under the header band. */
+/* Marie Kondo mode — the guided shard-pile panel; lives in the vault
+   column's postmaster-band cell, between the header and the vault lists. */
 .kondo-panel {
-  grid-column: 1 / -1;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
   padding: 0.9rem 1.1rem;
   background: rgb(245 220 86 / 0.05);
   border: 1px solid rgb(245 220 86 / 0.25);
