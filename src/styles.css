@@ -613,14 +613,15 @@ button[type='submit']:disabled {
   cursor: default;
 }
 
-/* Crafted-weapon marker, bottom-left like the in-game shape glyph. */
+/* Crafted-weapon marker, bottom-left like the in-game shaped glyph. */
 .tile-crafted {
   position: absolute;
   left: 3px;
-  bottom: 2px;
-  font-size: 8px;
+  bottom: 3px;
+  width: 10px;
+  height: 10px;
   color: #f0e6c8;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.9);
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.9));
   pointer-events: none;
 }
 
