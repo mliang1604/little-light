@@ -73,4 +73,4 @@ One-time repo settings: **Settings → Pages → Source: GitHub Actions**, custo
 
 ## License
 
-TBD
+[MIT](LICENSE). Weapon analysis data remains the work of [TheAegisRelic](https://linktr.ee/TheAegisRelic); Destiny 2 assets and API data belong to Bungie.

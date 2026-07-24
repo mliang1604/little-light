@@ -11,6 +11,7 @@
     "sheet:convert": "node scripts/convert-endgame-analysis.mjs"
   },
   "private": true,
+  "license": "MIT",
   "packageManager": "npm@11.13.0",
   "dependencies": {
     "@angular/common": "^21.2.0",
