@@ -40,6 +40,9 @@ import type { FilterFacets, InventoryFilterState } from './inventory-filters';
 
 const TIER_ORDER = ['S', 'A', 'B', 'C', 'D', 'E', 'F'];
 
+/** The three kinds of drop target a bucket row offers. */
+type DropKind = 'store' | 'equip' | 'vault';
+
 interface FilteredInventory {
   readonly view: InventoryView;
   readonly shown: number;
@@ -151,7 +154,9 @@ interface FilteredInventory {
                 <div
                   class="inv-cell"
                   [class.drop-ok]="dropOk(row.hash)"
-                  (dragover)="onDragOver($event, row.hash)"
+                  [class.drop-hover]="isDropHover('store', row.hash, charIndex)"
+                  (dragover)="onDragOver($event, row.hash, 'store', charIndex)"
+                  (dragleave)="onDragLeave($event, row.hash, 'store', charIndex)"
                   (drop)="onDropToCharacter($event, row.hash, charIndex)"
                 >
                   <h3 class="inv-label">{{ row.label }}</h3>
@@ -159,7 +164,9 @@ interface FilteredInventory {
                     <div
                       class="inv-equipped"
                       [class.drop-ok]="dropOk(row.hash)"
-                      (dragover)="onDragOver($event, row.hash)"
+                      [class.drop-hover]="isDropHover('equip', row.hash, charIndex)"
+                      (dragover)="onDragOver($event, row.hash, 'equip', charIndex)"
+                      (dragleave)="onDragLeave($event, row.hash, 'equip', charIndex)"
                       (drop)="onDropToEquip($event, row.hash, charIndex)"
                     >
                       @if (cell.equipped; as equipped) {
@@ -181,7 +188,7 @@ interface FilteredInventory {
                           [busy]="isPending(stored.instanceId)"
                           (selected)="openDetail($event)"
                           (dragStarted)="dragging.set($event)"
-                          (dragEnded)="dragging.set(null)"
+                          (dragEnded)="endDrag()"
                         />
                       }
                     </div>
@@ -191,7 +198,9 @@ interface FilteredInventory {
               <div
                 class="inv-cell inv-vault-cell"
                 [class.drop-ok]="dropOk(row.hash)"
-                (dragover)="onDragOver($event, row.hash)"
+                [class.drop-hover]="isDropHover('vault', row.hash)"
+                (dragover)="onDragOver($event, row.hash, 'vault')"
+                (dragleave)="onDragLeave($event, row.hash, 'vault')"
                 (drop)="onDropToVault($event, row.hash)"
               >
                 @if (row.vault.length > 0 || !f.active) {
@@ -207,7 +216,7 @@ interface FilteredInventory {
                         [busy]="isPending(stored.instanceId)"
                         (selected)="openDetail($event)"
                         (dragStarted)="dragging.set($event)"
-                        (dragEnded)="dragging.set(null)"
+                        (dragEnded)="endDrag()"
                       />
                     }
                   </div>
@@ -266,6 +275,7 @@ export class InventoryPage {
   protected readonly view = signal<InventoryView | null>(null);
   protected readonly filters = signal<InventoryFilterState>(EMPTY_FILTERS);
   protected readonly dragging = signal<ItemView | null>(null);
+  protected readonly dropHover = signal<string | null>(null);
   protected readonly pending = signal<ReadonlySet<string>>(new Set());
   protected readonly selected = signal<{
     detail: ItemDetailView;
@@ -355,10 +365,35 @@ export class InventoryPage {
     return this.dragging()?.bucket === bucketHash;
   }
 
-  protected onDragOver(event: DragEvent, bucketHash: number): void {
+  protected onDragOver(event: DragEvent, bucketHash: number, kind: DropKind, charIndex?: number): void {
     if (!this.dropOk(bucketHash)) return;
     event.preventDefault();
+    // The equip slot nests inside the character cell; without this the outer
+    // cell's dragover would overwrite the hover with its own key.
+    event.stopPropagation();
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+    this.dropHover.set(this.dropKey(kind, bucketHash, charIndex));
+  }
+
+  protected onDragLeave(event: DragEvent, bucketHash: number, kind: DropKind, charIndex?: number): void {
+    // dragleave also fires when moving onto a child of the cell (tiles, labels).
+    const cell = event.currentTarget as HTMLElement;
+    if (event.relatedTarget instanceof Node && cell.contains(event.relatedTarget)) return;
+    const key = this.dropKey(kind, bucketHash, charIndex);
+    this.dropHover.update((current) => (current === key ? null : current));
+  }
+
+  protected isDropHover(kind: DropKind, bucketHash: number, charIndex?: number): boolean {
+    return this.dropHover() === this.dropKey(kind, bucketHash, charIndex);
+  }
+
+  protected endDrag(): void {
+    this.dragging.set(null);
+    this.dropHover.set(null);
+  }
+
+  private dropKey(kind: DropKind, bucketHash: number, charIndex?: number): string {
+    return `${kind}:${bucketHash}:${charIndex ?? ''}`;
   }
 
   protected onDropToVault(event: DragEvent, bucketHash: number): void {
@@ -385,6 +420,7 @@ export class InventoryPage {
   private takeDragged(bucketHash: number): ItemView | null {
     const item = this.dragging();
     this.dragging.set(null);
+    this.dropHover.set(null);
     return item && item.bucket === bucketHash ? item : null;
   }
 
