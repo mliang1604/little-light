@@ -14,15 +14,18 @@ const MAX_GEAR_TIER = 5;
 @Component({
   selector: 'app-item-tile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.perfect-roll]': 'perfect()' },
+  host: { '[class.perfect-roll]': 'perfect()', '[class.tile-busy]': 'busy()' },
   template: `
     <div
       [class]="'tile tier-' + item().tier"
       [title]="tooltip()"
       role="button"
       tabindex="0"
+      [attr.draggable]="movable() ? true : null"
       (click)="onSelect($event)"
       (keydown.enter)="onSelect($event)"
+      (dragstart)="onDragStart($event)"
+      (dragend)="dragEnded.emit()"
     >
       @if (item().icon; as icon) {
         <img class="tile-icon" [src]="root + icon" [alt]="item().name" loading="lazy" />
@@ -58,12 +61,23 @@ const MAX_GEAR_TIER = 5;
 export class ItemTile {
   readonly item = input.required<ItemView>();
   readonly roll = input<RollAssessment | null>(null);
+  readonly movable = input(false);
+  readonly busy = input(false);
   readonly selected = output<ItemSelection>();
+  readonly dragStarted = output<ItemView>();
+  readonly dragEnded = output<void>();
 
   protected readonly root = BUNGIE_ROOT;
 
   protected onSelect(event: Event): void {
     this.selected.emit({ item: this.item(), anchorEl: event.currentTarget as HTMLElement });
+  }
+
+  protected onDragStart(event: DragEvent): void {
+    if (!this.movable()) return;
+    event.dataTransfer?.setData('text/plain', this.item().instanceId ?? '');
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+    this.dragStarted.emit(this.item());
   }
 
   protected readonly perfect = computed(() => this.roll()?.isPerfectRoll ?? false);

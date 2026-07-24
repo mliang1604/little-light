@@ -10,6 +10,7 @@ A lightweight [Destiny 2](https://www.bungie.net/7/en/Destiny/NewLight) god-roll
 - **Character overview** — class, race, Power level, emblem, and hours played per character
 - **Sign in with Bungie.net** — OAuth (public client) to view your own profile; if your Bungie profile has multiple Destiny 2 platform accounts (no cross save), a header switcher swaps between them
 - **Inventory** — DIM-style view of your characters' equipped/carried weapons and armor plus the vault, in aligned bucket bands with Power levels, gear-tier pips, and rarity borders. Each character shows their Postmaster (engram slots and lost items) at the top. Click any item for a detail popover with its stats and perks/mods. Item names and icons come from Bungie's manifest, downloaded once and cached in IndexedDB per game version.
+- **Drag-and-drop transfers** — drag unequipped weapons/armor between characters and the vault (character↔character routes through the vault automatically); drop onto an equipped slot to equip. Requires the *Move or equip Destiny gear* OAuth scope — after enabling it on your Bungie app, sign out and back in. Desktop mouse only.
 - **Endgame Analysis roll filtering** — weapons are scored against the community "Destiny 2: Endgame Analysis" spreadsheet: tiles show the sheet tier and a ★ when your roll has the recommended perks available in distinct columns (god roll), the item popover shows tier/rank/source/notes with recommended perks ringed, and a filter bar (text + chips for tier, match quality, type, element, slot, gear tier, source) hides everything else. A **Shopping** page renders the sheet's farm list with owned/satisfied checks against your inventory.
 
 ## Stack
@@ -28,7 +29,7 @@ Create applications at <https://www.bungie.net/en/Application>. Each Bungie app 
 | Website | `https://localhost:4200/` | `https://little-light.net/` |
 | OAuth Client Type | **Public** | **Public** |
 | Redirect URL | `https://localhost:4200/auth/callback` | `https://little-light.net/auth/callback` |
-| Scope | ✅ Read your Destiny 2 information (Vault, Inventory, and Vendors) — leave the rest unchecked | same |
+| Scope | ✅ Read your Destiny 2 information · ✅ Move or equip Destiny gear (for drag-and-drop transfers) | same |
 | Origin Header | `https://localhost:4200` | `https://little-light.net` |
 
 Notes:

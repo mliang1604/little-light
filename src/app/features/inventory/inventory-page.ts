@@ -15,9 +15,13 @@ import { RollsService } from '../../core/rolls.service';
 import {
   ENGRAM_CAPACITY,
   POSTMASTER_CAPACITY,
+  applyEquip,
+  applyMove,
   buildInventoryView,
   buildItemDetail,
+  locateItem,
 } from '../../core/inventory';
+import type { MoveTarget } from '../../core/inventory';
 import { BREAKER_NAMES, BUNGIE_ROOT, BungieApiError, CLASS_NAMES } from '../../core/bungie';
 import type {
   DestinyCharacter,
@@ -82,6 +86,12 @@ interface FilteredInventory {
       @if (displayError(); as message) {
         <p class="error" role="alert">{{ message }}</p>
       }
+      @if (actionError(); as message) {
+        <p class="error action-error" role="alert">
+          {{ message }}
+          <button type="button" class="link-button" (click)="actionError.set(null)">✕</button>
+        </p>
+      }
       @if (filtered(); as f) {
         <app-inventory-filters
           [(state)]="filters"
@@ -137,11 +147,21 @@ interface FilteredInventory {
             <div class="inv-cell inv-vault-cell"></div>
 
             @for (row of f.view.rows; track row.hash) {
-              @for (cell of row.perCharacter; track $index) {
-                <div class="inv-cell">
+              @for (cell of row.perCharacter; track $index; let charIndex = $index) {
+                <div
+                  class="inv-cell"
+                  [class.drop-ok]="dropOk(row.hash)"
+                  (dragover)="onDragOver($event, row.hash)"
+                  (drop)="onDropToCharacter($event, row.hash, charIndex)"
+                >
                   <h3 class="inv-label">{{ row.label }}</h3>
                   <div class="inv-bucket-row">
-                    <div class="inv-equipped">
+                    <div
+                      class="inv-equipped"
+                      [class.drop-ok]="dropOk(row.hash)"
+                      (dragover)="onDragOver($event, row.hash)"
+                      (drop)="onDropToEquip($event, row.hash, charIndex)"
+                    >
                       @if (cell.equipped; as equipped) {
                         <app-item-tile
                           [item]="equipped"
@@ -157,14 +177,23 @@ interface FilteredInventory {
                         <app-item-tile
                           [item]="stored"
                           [roll]="rollOf(stored)"
+                          [movable]="true"
+                          [busy]="isPending(stored.instanceId)"
                           (selected)="openDetail($event)"
+                          (dragStarted)="dragging.set($event)"
+                          (dragEnded)="dragging.set(null)"
                         />
                       }
                     </div>
                   </div>
                 </div>
               }
-              <div class="inv-cell inv-vault-cell">
+              <div
+                class="inv-cell inv-vault-cell"
+                [class.drop-ok]="dropOk(row.hash)"
+                (dragover)="onDragOver($event, row.hash)"
+                (drop)="onDropToVault($event, row.hash)"
+              >
                 @if (row.vault.length > 0 || !f.active) {
                   <h3 class="inv-label">
                     {{ row.label }} <span class="inv-count">{{ row.vault.length }}</span>
@@ -174,7 +203,11 @@ interface FilteredInventory {
                       <app-item-tile
                         [item]="stored"
                         [roll]="rollOf(stored)"
+                        [movable]="true"
+                        [busy]="isPending(stored.instanceId)"
                         (selected)="openDetail($event)"
+                        (dragStarted)="dragging.set($event)"
+                        (dragEnded)="dragging.set(null)"
                       />
                     }
                   </div>
@@ -229,8 +262,11 @@ export class InventoryPage {
   protected readonly engramSlots = Array.from({ length: ENGRAM_CAPACITY }, (_, i) => i);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly actionError = signal<string | null>(null);
   protected readonly view = signal<InventoryView | null>(null);
   protected readonly filters = signal<InventoryFilterState>(EMPTY_FILTERS);
+  protected readonly dragging = signal<ItemView | null>(null);
+  protected readonly pending = signal<ReadonlySet<string>>(new Set());
   protected readonly selected = signal<{
     detail: ItemDetailView;
     anchorEl: HTMLElement;
@@ -309,6 +345,110 @@ export class InventoryPage {
   protected rollOf(item: ItemView): RollAssessment | null {
     this.rolls.state();
     return this.rolls.assess(item);
+  }
+
+  protected isPending(instanceId: string | undefined): boolean {
+    return instanceId != null && this.pending().has(instanceId);
+  }
+
+  protected dropOk(bucketHash: number): boolean {
+    return this.dragging()?.bucket === bucketHash;
+  }
+
+  protected onDragOver(event: DragEvent, bucketHash: number): void {
+    if (!this.dropOk(bucketHash)) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+  }
+
+  protected onDropToVault(event: DragEvent, bucketHash: number): void {
+    event.preventDefault();
+    const item = this.takeDragged(bucketHash);
+    if (item) void this.moveItem(item, { kind: 'vault' });
+  }
+
+  protected onDropToCharacter(event: DragEvent, bucketHash: number, charIndex: number): void {
+    event.preventDefault();
+    const characterId = this.view()?.characters[charIndex]?.characterId;
+    const item = this.takeDragged(bucketHash);
+    if (item && characterId) void this.moveItem(item, { kind: 'character', characterId });
+  }
+
+  protected onDropToEquip(event: DragEvent, bucketHash: number, charIndex: number): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const characterId = this.view()?.characters[charIndex]?.characterId;
+    const item = this.takeDragged(bucketHash);
+    if (item && characterId) void this.moveItem(item, { kind: 'character', characterId }, true);
+  }
+
+  private takeDragged(bucketHash: number): ItemView | null {
+    const item = this.dragging();
+    this.dragging.set(null);
+    return item && item.bucket === bucketHash ? item : null;
+  }
+
+  private async moveItem(item: ItemView, target: MoveTarget, equip = false): Promise<void> {
+    const membership = this.account.selected();
+    const view = this.view();
+    const instanceId = item.instanceId;
+    if (!membership || !view || !instanceId) return;
+    const source = locateItem(view, instanceId);
+    if (!source || (source.kind === 'character' && source.equipped)) return;
+
+    const alreadyThere =
+      (source.kind === 'vault' && target.kind === 'vault') ||
+      (source.kind === 'character' &&
+        target.kind === 'character' &&
+        source.characterId === target.characterId);
+    if (alreadyThere && !equip) return;
+
+    const membershipType = membership.membershipType;
+    const transfer = (characterId: string, toVault: boolean) =>
+      this.api.transferItem({
+        membershipType,
+        characterId,
+        itemHash: item.itemHash,
+        instanceId,
+        toVault,
+      });
+
+    this.pending.update((set) => new Set(set).add(instanceId));
+    this.actionError.set(null);
+    try {
+      if (target.kind === 'vault') {
+        if (source.kind === 'character') await transfer(source.characterId, true);
+      } else {
+        if (source.kind === 'vault') {
+          await transfer(target.characterId, false);
+        } else if (source.characterId !== target.characterId) {
+          await transfer(source.characterId, true);
+          await transfer(target.characterId, false);
+        }
+        if (equip) {
+          await this.api.equipItem({ membershipType, characterId: target.characterId, instanceId });
+        }
+      }
+
+      let next = this.view() ?? view;
+      if (!alreadyThere) next = applyMove(next, instanceId, target);
+      if (equip && target.kind === 'character') {
+        next = applyEquip(next, instanceId, target.characterId);
+      }
+      this.view.set(next);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'The transfer failed.';
+      const scopeHint = /auth|privilege|permission|scope/i.test(message)
+        ? ' — enable the "Move or equip Destiny gear" scope on your Bungie app, then sign out and back in.'
+        : '';
+      this.actionError.set(`${item.name}: ${message}${scopeHint}`);
+    } finally {
+      this.pending.update((set) => {
+        const next = new Set(set);
+        next.delete(instanceId);
+        return next;
+      });
+    }
   }
 
   protected async openDetail(selection: ItemSelection): Promise<void> {

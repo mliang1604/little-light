@@ -1,8 +1,11 @@
 import {
   GEAR_BUCKETS,
+  applyEquip,
+  applyMove,
   buildInventoryView,
   buildItemDetail,
   composePlugDescription,
+  locateItem,
   toItemView,
 } from './inventory';
 import type {
@@ -428,6 +431,66 @@ describe('buildItemDetail', () => {
     expect(detail.perkColumns).toEqual([]);
     expect(detail.mods).toEqual([]);
     expect(detail.item.quantity).toBe(40);
+  });
+});
+
+describe('item moves', () => {
+  const baseView = () =>
+    buildInventoryView(
+      profile({
+        characters: {
+          a: character('2026-07-01T00:00:00Z'),
+          b: character('2026-01-01T00:00:00Z'),
+        },
+        equipment: { a: [item(2, KINETIC, 'eq')], b: [] },
+        inventories: { a: [item(1, KINETIC, 'held')], b: [] },
+        vault: [item(3, VAULT, 'vaulted')],
+        instances: {
+          eq: { primaryStat: { value: 490 } },
+          held: { primaryStat: { value: 450 } },
+          vaulted: { primaryStat: { value: 480 } },
+        },
+      }),
+      DEFS,
+    );
+
+  it('locates items across characters, vault, and equipped slots', () => {
+    const view = baseView();
+    expect(locateItem(view, 'vaulted')).toEqual({ kind: 'vault' });
+    expect(locateItem(view, 'held')).toEqual({
+      kind: 'character',
+      characterId: 'a',
+      equipped: false,
+    });
+    expect(locateItem(view, 'eq')).toEqual({ kind: 'character', characterId: 'a', equipped: true });
+    expect(locateItem(view, 'missing')).toBeNull();
+  });
+
+  it('moves an item from a character to the vault and back', () => {
+    const view = baseView();
+    const toVault = applyMove(view, 'held', { kind: 'vault' });
+    const kinetic = toVault.rows.find((r) => r.hash === KINETIC)!;
+    expect(kinetic.perCharacter[0]!.stored).toEqual([]);
+    expect(kinetic.vault.map((i) => i.instanceId)).toEqual(['vaulted', 'held']);
+    expect(toVault.vaultTotal).toBe(view.vaultTotal + 1);
+
+    const toB = applyMove(toVault, 'held', { kind: 'character', characterId: 'b' });
+    const kineticB = toB.rows.find((r) => r.hash === KINETIC)!;
+    expect(kineticB.perCharacter[1]!.stored.map((i) => i.instanceId)).toEqual(['held']);
+    expect(toB.vaultTotal).toBe(view.vaultTotal);
+  });
+
+  it('refuses to move equipped items', () => {
+    const view = baseView();
+    expect(applyMove(view, 'eq', { kind: 'vault' })).toBe(view);
+  });
+
+  it('equips a stored item and swaps the previous equip into storage', () => {
+    const view = baseView();
+    const equipped = applyEquip(view, 'held', 'a');
+    const kinetic = equipped.rows.find((r) => r.hash === KINETIC)!;
+    expect(kinetic.perCharacter[0]!.equipped?.instanceId).toBe('held');
+    expect(kinetic.perCharacter[0]!.stored.map((i) => i.instanceId)).toEqual(['eq']);
   });
 });
 
