@@ -10,7 +10,7 @@ export const routes: Routes = [
     path: 'inventory',
     loadComponent: () =>
       import('./features/inventory/inventory-page').then((m) => m.InventoryPage),
-    title: 'Little Light — Inventory',
+    title: 'Little Light — Inventory & God Rolls',
   },
   {
     path: 'shopping',
