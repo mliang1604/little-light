@@ -34,6 +34,8 @@ import type { InventoryView, ItemDetailView, ItemView } from '../../core/invento
 import type { BreakerDef, LoadedDefs } from '../../core/manifest.service';
 import type { RollAssessment } from '../../core/rolls';
 import { DragState, DropTarget } from './drop-target';
+import { CHARACTER_BUCKET_SPACE, WEAPON_BUCKET_HASHES, planKondoDeal } from './kondo';
+import type { KondoCandidate } from './kondo';
 import { ItemDetail } from './item-detail';
 import { ItemTile } from './item-tile';
 import type { ItemSelection } from './item-tile';
@@ -139,6 +141,21 @@ interface FilteredInventory {
                 >
                   More Vault Space
                 </button>
+                <button
+                  type="button"
+                  class="chip-button"
+                  [class.chip-on]="kondoMode()"
+                  [disabled]="!activeCharacterId()"
+                  [attr.aria-pressed]="kondoMode()"
+                  [title]="
+                    activeCharacterId()
+                      ? 'A guided loop for clearing vault junk.'
+                      : 'Needs a character in game — log in, then refresh.'
+                  "
+                  (click)="kondoMode.set(!kondoMode())"
+                >
+                  Marie Kondo Mode
+                </button>
               </span>
             </header>
 
@@ -174,7 +191,72 @@ interface FilteredInventory {
                 </div>
               </div>
             }
-            <div class="inv-cell inv-vault-cell"></div>
+            <div class="inv-cell inv-vault-cell">
+              @if (kondoMode() && activeCharacterId()) {
+                <section class="kondo-panel">
+                  <h3 class="kondo-title">
+                    Marie Kondo Mode
+                    <span class="kondo-motto">keep what sparks joy — shard the rest</span>
+                  </h3>
+                  <p class="kondo-note">
+                    Your <strong>current filter</strong> picks the shard pile from the vault, so
+                    filter for junk (say, sheet tiers D–F) — never for your keepers.
+                    @if (!filterActive()) {
+                      <strong>No filter is set: the whole vault is fair game, worst first.</strong>
+                    }
+                    As a safety net, equipped, exotic, god-roll, perfect-roll and S-tier weapons are
+                    never dealt no matter what the filter matches.
+                    @if (kondoPlan().protectedCount > 0) {
+                      ({{ kondoPlan().protectedCount }} protected
+                      {{ kondoPlan().protectedCount === 1 ? 'match' : 'matches' }} skipped.)
+                    }
+                  </p>
+                  <ol class="kondo-steps">
+                    <li>
+                      <button
+                        type="button"
+                        (click)="kondoClear()"
+                        [disabled]="kondoBusy() !== null || kondoClearItems().length === 0"
+                      >
+                        Clear {{ kondoClearItems().length }} to vault
+                      </button>
+                      <span>
+                        Send every unequipped weapon on your {{ activeClassName() }} to the vault.
+                      </span>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        (click)="kondoDeal()"
+                        [disabled]="kondoBusy() !== null || kondoPlan().moves.length === 0"
+                      >
+                        Deal {{ kondoPlan().moves.length }} junk
+                      </button>
+                      <span>
+                        Fill the freed slots with the least-wanted filtered weapons — sheet-unrated
+                        first, then worst-rated upward.
+                      </span>
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        (click)="kondoRefresh()"
+                        [disabled]="kondoBusy() !== null"
+                      >
+                        Dismantled — refresh
+                      </button>
+                      <span>
+                        In game, dismantle everything unequipped on your {{ activeClassName() }}
+                        (unlock first if needed), then refresh here and deal the next round.
+                      </span>
+                    </li>
+                  </ol>
+                  @if (kondoBusy(); as progress) {
+                    <p class="kondo-progress" role="status">{{ progress }}</p>
+                  }
+                </section>
+              }
+            </div>
 
             @for (row of f.view.rows; track row.hash) {
               @for (cell of row.perCharacter; track $index; let charIndex = $index) {
@@ -301,6 +383,8 @@ export class InventoryPage {
   protected readonly filters = signal<InventoryFilterState>(EMPTY_FILTERS);
   protected readonly pending = signal<ReadonlySet<string>>(new Set());
   protected readonly activeCharacterId = signal<string | null>(null);
+  protected readonly kondoMode = signal(false);
+  protected readonly kondoBusy = signal<string | null>(null);
   protected readonly bigVault = signal(false);
   protected readonly infiniteVault = signal(false);
   protected readonly vaultDenominator = computed(() =>
@@ -367,6 +451,57 @@ export class InventoryPage {
     return { view: { ...view, rows, postmaster, otherVault }, shown, total, active };
   });
 
+  private readonly activeCharIndex = computed(() => {
+    const id = this.activeCharacterId();
+    if (!id) return -1;
+    return (this.view()?.characters ?? []).findIndex((c) => c.characterId === id);
+  });
+
+  protected readonly activeClassName = computed(() => {
+    const character = this.view()?.characters[this.activeCharIndex()]?.character;
+    return character ? (CLASS_NAMES[character.classType] ?? 'your character') : 'your character';
+  });
+
+  protected readonly filterActive = computed(() => !isEmptyFilter(this.filters()));
+
+  /** Every unequipped weapon on the active character — filter does not apply. */
+  protected readonly kondoClearItems = computed<readonly ItemView[]>(() => {
+    const idx = this.activeCharIndex();
+    const view = this.view();
+    if (!view || idx < 0) return [];
+    return view.rows
+      .filter((row) => WEAPON_BUCKET_HASHES.has(row.hash))
+      .flatMap((row) => row.perCharacter[idx]?.stored ?? []);
+  });
+
+  private readonly kondoSpace = computed<ReadonlyMap<number, number>>(() => {
+    const idx = this.activeCharIndex();
+    const view = this.view();
+    const space = new Map<number, number>();
+    if (!view || idx < 0) return space;
+    for (const row of view.rows) {
+      if (!WEAPON_BUCKET_HASHES.has(row.hash)) continue;
+      const stored = row.perCharacter[idx]?.stored.length ?? 0;
+      space.set(row.hash, Math.max(0, CHARACTER_BUCKET_SPACE - stored));
+    }
+    return space;
+  });
+
+  /** Vault weapons matching the current filter — the pile the dealer draws from. */
+  private readonly kondoCandidates = computed<readonly KondoCandidate[]>(() => {
+    const f = this.filtered();
+    if (!f) return [];
+    this.rolls.state();
+    return f.view.rows
+      .filter((row) => WEAPON_BUCKET_HASHES.has(row.hash))
+      .flatMap((row) => row.vault)
+      .map((item) => ({ item, roll: this.rolls.assess(item) }));
+  });
+
+  protected readonly kondoPlan = computed(() =>
+    planKondoDeal(this.kondoCandidates(), this.kondoSpace()),
+  );
+
   constructor() {
     effect(() => {
       if (!this.auth.isSignedIn()) return;
@@ -396,6 +531,41 @@ export class InventoryPage {
 
   protected endDrag(): void {
     this.drag.end();
+  }
+
+  protected kondoClear(): void {
+    void this.kondoRun('Clearing', this.kondoClearItems(), () => ({ kind: 'vault' }));
+  }
+
+  protected kondoDeal(): void {
+    const characterId = this.activeCharacterId();
+    if (!characterId) return;
+    void this.kondoRun('Dealing', this.kondoPlan().moves, () => ({
+      kind: 'character',
+      characterId,
+    }));
+  }
+
+  protected kondoRefresh(): void {
+    const membership = this.account.selected();
+    if (membership) void this.load(membership);
+  }
+
+  private async kondoRun(
+    label: string,
+    items: readonly ItemView[],
+    target: () => MoveTarget,
+  ): Promise<void> {
+    let done = 0;
+    for (const item of items) {
+      this.kondoBusy.set(`${label} ${done + 1} / ${items.length} — ${item.name}…`);
+      await this.moveItem(item, target());
+      // moveItem reports failures through actionError; stop before the next
+      // move would clear the message.
+      if (this.actionError()) break;
+      done++;
+    }
+    this.kondoBusy.set(null);
   }
 
   protected onDropToVault(bucketHash: number): void {

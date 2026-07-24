@@ -608,6 +608,11 @@ button[type='submit']:disabled {
   margin-left: 0.5rem;
 }
 
+.chip-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 /* Big Vault Mode: the heading is 300% larger. That is the entire feature. */
 .inv-vault-header.big-vault {
   height: auto;
@@ -617,6 +622,84 @@ button[type='submit']:disabled {
 .inv-vault-header.big-vault h2,
 .inv-vault-header.big-vault .inv-vault-count {
   font-size: 300%;
+}
+
+/* Marie Kondo mode — the guided shard-pile panel; lives in the vault
+   column's postmaster-band cell, between the header and the vault lists. */
+.kondo-panel {
+  margin-bottom: 0.5rem;
+  padding: 0.9rem 1.1rem;
+  background: rgb(245 220 86 / 0.05);
+  border: 1px solid rgb(245 220 86 / 0.25);
+  border-radius: var(--radius-md);
+}
+
+.kondo-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kondo-motto {
+  margin-left: 0.5rem;
+  color: var(--text-dim);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.kondo-note {
+  margin: 0 0 0.75rem;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  max-width: 70ch;
+}
+
+.kondo-steps {
+  margin: 0;
+  padding: 0 0 0 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.kondo-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+}
+
+.kondo-steps button {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid rgb(245 220 86 / 0.4);
+  border-radius: var(--radius-sm);
+  background: rgb(245 220 86 / 0.12);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.kondo-steps button:hover:not(:disabled) {
+  background: rgb(245 220 86 / 0.2);
+}
+
+.kondo-steps button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.kondo-steps span {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.kondo-progress {
+  margin: 0.75rem 0 0;
+  color: var(--accent);
+  font-size: 0.9rem;
 }
 
 .vault-grid {
