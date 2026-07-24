@@ -6,10 +6,13 @@ import type { ItemView } from '../../core/inventory';
 
 export type MatchFilter = 'perfect' | 'god' | 'partial' | 'listed' | 'unlisted';
 
+export type CraftedFilter = 'crafted' | 'uncrafted';
+
 export interface InventoryFilterState {
   readonly text: string;
   readonly tiers: readonly string[];
   readonly matches: readonly MatchFilter[];
+  readonly crafted: readonly CraftedFilter[];
   readonly types: readonly string[];
   readonly elements: readonly string[];
   readonly slots: readonly number[];
@@ -21,6 +24,7 @@ export const EMPTY_FILTERS: InventoryFilterState = {
   text: '',
   tiers: [],
   matches: [],
+  crafted: [],
   types: [],
   elements: [],
   slots: [],
@@ -52,11 +56,17 @@ const MATCH_OPTIONS: readonly { readonly value: MatchFilter; readonly label: str
   { value: 'unlisted', label: 'Not listed' },
 ];
 
+const CRAFTED_OPTIONS: readonly { readonly value: CraftedFilter; readonly label: string }[] = [
+  { value: 'crafted', label: 'Crafted ◆' },
+  { value: 'uncrafted', label: 'Not crafted' },
+];
+
 export function isEmptyFilter(state: InventoryFilterState): boolean {
   return (
     state.text.trim() === '' &&
     state.tiers.length === 0 &&
     state.matches.length === 0 &&
+    state.crafted.length === 0 &&
     state.types.length === 0 &&
     state.elements.length === 0 &&
     state.slots.length === 0 &&
@@ -98,6 +108,10 @@ export function matchesFilters(
       (wanted) => wanted === category || (wanted === 'god' && category === 'perfect'),
     );
     if (!matched) return false;
+  }
+  if (state.crafted.length > 0) {
+    const category: CraftedFilter = item.crafted ? 'crafted' : 'uncrafted';
+    if (!state.crafted.includes(category)) return false;
   }
   if (state.types.length > 0) {
     if (!assessment || !state.types.includes(assessment.weapon.type)) return false;
@@ -197,6 +211,17 @@ export class InventoryFilters {
           selected: state.matches.includes(o.value),
         })),
         toggle: (key) => this.patch({ matches: toggleValue(state.matches, key as MatchFilter) }),
+      },
+      {
+        key: 'crafted',
+        label: 'Crafted',
+        selectedCount: state.crafted.length,
+        options: CRAFTED_OPTIONS.map((o) => ({
+          key: o.value,
+          label: o.label,
+          selected: state.crafted.includes(o.value),
+        })),
+        toggle: (key) => this.patch({ crafted: toggleValue(state.crafted, key as CraftedFilter) }),
       },
       this.chip('type', 'Type', facets.types, state.types, (v) =>
         this.patch({ types: toggleValue(state.types, v) }),

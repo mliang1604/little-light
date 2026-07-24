@@ -71,6 +71,18 @@ describe('matchesFilters', () => {
     expect(matchesFilters(item, god, filters({ text: 'gjallarhorn' }))).toBe(false);
   });
 
+  it('filters by crafted state from the item itself', () => {
+    const crafted = itemView({ crafted: true });
+    expect(matchesFilters(crafted, null, filters({ crafted: ['crafted'] }))).toBe(true);
+    expect(matchesFilters(item, null, filters({ crafted: ['crafted'] }))).toBe(false);
+    expect(matchesFilters(crafted, null, filters({ crafted: ['uncrafted'] }))).toBe(false);
+    expect(matchesFilters(item, null, filters({ crafted: ['uncrafted'] }))).toBe(true);
+    expect(matchesFilters(crafted, null, filters({ crafted: ['crafted', 'uncrafted'] }))).toBe(
+      true,
+    );
+    expect(isEmptyFilter(filters({ crafted: ['crafted'] }))).toBe(false);
+  });
+
   it('filters by sheet tier, treating unlisted items as misses', () => {
     expect(matchesFilters(item, god, filters({ tiers: ['S'] }))).toBe(true);
     expect(matchesFilters(item, god, filters({ tiers: ['A'] }))).toBe(false);
