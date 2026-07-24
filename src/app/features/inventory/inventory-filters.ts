@@ -57,7 +57,7 @@ const MATCH_OPTIONS: readonly { readonly value: MatchFilter; readonly label: str
 ];
 
 const CRAFTED_OPTIONS: readonly { readonly value: CraftedFilter; readonly label: string }[] = [
-  { value: 'crafted', label: 'Crafted ◆' },
+  { value: 'crafted', label: 'Crafted' },
   { value: 'uncrafted', label: 'Not crafted' },
 ];
 

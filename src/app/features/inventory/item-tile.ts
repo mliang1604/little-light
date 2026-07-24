@@ -53,7 +53,14 @@ const MAX_GEAR_TIER = 5;
         </span>
       }
       @if (item().crafted) {
-        <span class="tile-crafted" aria-hidden="true">◆</span>
+        <!-- The in-game "shaped" mark: a triangle with a hollow inverted core. -->
+        <svg class="tile-crafted" viewBox="0 0 12 12" aria-hidden="true">
+          <path
+            fill="currentColor"
+            fill-rule="evenodd"
+            d="M6 0.8 L11.4 10.6 H0.6 Z M6 4.6 L3.6 9.1 H8.4 Z"
+          />
+        </svg>
       }
       @if (item().power; as power) {
         <span class="tile-badge">{{ power }}</span>
