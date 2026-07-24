@@ -681,7 +681,8 @@ button[type='submit']:disabled {
   gap: 0.7rem;
 }
 
-.kondo-steps button {
+.kondo-steps button,
+.kondo-lock-row button {
   flex: 0 0 auto;
   padding: 0.35rem 0.8rem;
   border: 1px solid rgb(245 220 86 / 0.4);
@@ -693,18 +694,30 @@ button[type='submit']:disabled {
   cursor: pointer;
 }
 
-.kondo-steps button:hover:not(:disabled) {
+.kondo-steps button:hover:not(:disabled),
+.kondo-lock-row button:hover:not(:disabled) {
   background: rgb(245 220 86 / 0.2);
 }
 
-.kondo-steps button:disabled {
+.kondo-steps button:disabled,
+.kondo-lock-row button:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-.kondo-steps span {
+.kondo-steps span,
+.kondo-lock-row span {
   color: var(--text-dim);
   font-size: 0.9rem;
+}
+
+.kondo-lock-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(245 220 86 / 0.18);
 }
 
 .kondo-progress {
