@@ -87,6 +87,37 @@ export class BungieApiService {
     return this.request<CurrentUserMemberships>('GET', '/User/GetMembershipsForCurrentUser/');
   }
 
+  /** Moves an item between a character and the vault — needs the MoveEquipDestinyItems scope. */
+  async transferItem(args: {
+    membershipType: number;
+    characterId: string;
+    itemHash: number;
+    instanceId: string;
+    toVault: boolean;
+  }): Promise<void> {
+    await this.request<number>('POST', '/Destiny2/Actions/Items/TransferItem/', {
+      itemReferenceHash: args.itemHash,
+      stackSize: 1,
+      transferToVault: args.toVault,
+      itemId: args.instanceId,
+      characterId: args.characterId,
+      membershipType: args.membershipType,
+    });
+  }
+
+  /** Equips an item already on the character — needs the MoveEquipDestinyItems scope. */
+  async equipItem(args: {
+    membershipType: number;
+    characterId: string;
+    instanceId: string;
+  }): Promise<void> {
+    await this.request<number>('POST', '/Destiny2/Actions/Items/EquipItem/', {
+      itemId: args.instanceId,
+      characterId: args.characterId,
+      membershipType: args.membershipType,
+    });
+  }
+
   /** Full inventory for the signed-in player — needs the ReadDestinyInventoryAndVault scope. */
   getFullProfile(membershipType: number, membershipId: string): Promise<DestinyFullProfile> {
     return this.request<DestinyFullProfile>(

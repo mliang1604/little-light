@@ -665,6 +665,29 @@ app-item-tile.perfect-roll .tile-god {
   outline-offset: 1px;
 }
 
+.tile[draggable='true'] {
+  cursor: grab;
+}
+
+app-item-tile.tile-busy {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.inv-cell.drop-ok,
+.inv-equipped.drop-ok {
+  outline: 2px dashed rgb(245 220 86 / 0.45);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.action-error {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.75rem;
+}
+
 .tile-icon,
 .tile-watermark {
   position: absolute;

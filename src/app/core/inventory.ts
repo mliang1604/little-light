@@ -411,3 +411,110 @@ export function buildInventoryView(
     vaultTotal: vaultItems.length,
   };
 }
+
+export type MoveTarget = { kind: 'vault' } | { kind: 'character'; characterId: string };
+
+export type ItemLocation =
+  | { kind: 'vault' }
+  | { kind: 'character'; characterId: string; equipped: boolean };
+
+/** Where an instanced gear item currently sits in the view, if anywhere. */
+export function locateItem(view: InventoryView, instanceId: string): ItemLocation | null {
+  for (const row of view.rows) {
+    if (row.vault.some((i) => i.instanceId === instanceId)) return { kind: 'vault' };
+    for (let index = 0; index < row.perCharacter.length; index++) {
+      const cell = row.perCharacter[index];
+      const characterId = view.characters[index]?.characterId;
+      if (!cell || !characterId) continue;
+      if (cell.equipped?.instanceId === instanceId) {
+        return { kind: 'character', characterId, equipped: true };
+      }
+      if (cell.stored.some((i) => i.instanceId === instanceId)) {
+        return { kind: 'character', characterId, equipped: false };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Returns a new view with an unequipped item moved to the vault or a
+ * character's stored grid. The move stays within the item's bucket row.
+ */
+export function applyMove(
+  view: InventoryView,
+  instanceId: string,
+  target: MoveTarget,
+): InventoryView {
+  const source = locateItem(view, instanceId);
+  if (!source || (source.kind === 'character' && source.equipped)) return view;
+
+  let moved: ItemView | undefined;
+  const stripped = view.rows.map((row) => {
+    const vault = row.vault.filter((i) => {
+      if (i.instanceId !== instanceId) return true;
+      moved = i;
+      return false;
+    });
+    const perCharacter = row.perCharacter.map((cell) => ({
+      equipped: cell.equipped,
+      stored: cell.stored.filter((i) => {
+        if (i.instanceId !== instanceId) return true;
+        moved = i;
+        return false;
+      }),
+    }));
+    return { ...row, vault, perCharacter };
+  });
+  const item = moved;
+  if (!item) return view;
+
+  const rows = stripped.map((row) => {
+    if (row.hash !== item.bucket) return row;
+    if (target.kind === 'vault') {
+      return { ...row, vault: [...row.vault, item].sort(byPowerThenName) };
+    }
+    const characterIndex = view.characters.findIndex(
+      (c) => c.characterId === target.characterId,
+    );
+    return {
+      ...row,
+      perCharacter: row.perCharacter.map((cell, index) =>
+        index === characterIndex
+          ? { ...cell, stored: [...cell.stored, item].sort(byPowerThenName) }
+          : cell,
+      ),
+    };
+  });
+
+  const vaultDelta =
+    (target.kind === 'vault' ? 1 : 0) - (source.kind === 'vault' ? 1 : 0);
+  return { ...view, rows, vaultTotal: view.vaultTotal + vaultDelta };
+}
+
+/** Equips a stored item on its character, swapping the previous equip into storage. */
+export function applyEquip(
+  view: InventoryView,
+  instanceId: string,
+  characterId: string,
+): InventoryView {
+  const characterIndex = view.characters.findIndex((c) => c.characterId === characterId);
+  if (characterIndex < 0) return view;
+
+  const rows = view.rows.map((row) => {
+    const cell = row.perCharacter[characterIndex];
+    const item = cell?.stored.find((i) => i.instanceId === instanceId);
+    if (!cell || !item) return row;
+    const stored = cell.stored.filter((i) => i.instanceId !== instanceId);
+    if (cell.equipped) stored.push(cell.equipped);
+    return {
+      ...row,
+      perCharacter: row.perCharacter.map((other, index) =>
+        index === characterIndex
+          ? { equipped: item, stored: stored.sort(byPowerThenName) }
+          : other,
+      ),
+    };
+  });
+  return { ...view, rows };
+}
