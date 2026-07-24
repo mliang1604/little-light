@@ -36,6 +36,7 @@ export interface KondoDeal {
 export function isProtected({ item, roll }: KondoCandidate): boolean {
   return (
     item.tier >= 6 || // exotic
+    item.crafted === true || // levels are lost forever
     roll?.isGodRoll === true ||
     roll?.isPerfectRoll === true ||
     roll?.weapon.tier === 'S'

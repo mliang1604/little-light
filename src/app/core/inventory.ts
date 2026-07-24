@@ -29,6 +29,8 @@ export interface ItemView {
   readonly breakerTypes?: readonly number[];
   /** Option names per socket (plugged + reusable), for roll matching and perk search. */
   readonly socketOptionNames?: readonly (readonly string[])[];
+  /** True for crafted weapons (ItemState bit 8). */
+  readonly crafted?: boolean;
 }
 
 export interface CharacterInfo {
@@ -119,6 +121,7 @@ export function toItemView(
     power: instance?.primaryStat?.value,
     // 0 marks untiered legacy gear — treat it the same as absent.
     gearTier: instance?.gearTier || undefined,
+    crafted: ((item.state ?? 0) & 8) !== 0 || undefined,
     quantity: item.quantity,
     itemType: def.itemType,
     bucket: def.bucket,

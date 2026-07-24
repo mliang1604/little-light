@@ -52,6 +52,9 @@ const MAX_GEAR_TIER = 5;
           }
         </span>
       }
+      @if (item().crafted) {
+        <span class="tile-crafted" aria-hidden="true">◆</span>
+      }
       @if (item().power; as power) {
         <span class="tile-badge">{{ power }}</span>
       } @else if (item().quantity > 1) {
@@ -95,12 +98,13 @@ export class ItemTile {
   protected readonly tooltip = computed(() => {
     const item = this.item();
     const power = item.power != null ? ` · ${item.power}` : '';
+    const crafted = item.crafted ? ' · crafted' : '';
     const gearTier = item.gearTier != null ? ` · Tier ${item.gearTier}` : '';
     const roll = this.roll();
     const rollNote = roll?.isPerfectRoll ? ' · perfect roll' : roll?.isGodRoll ? ' · god roll' : '';
     const sheet = roll?.weapon.tier
       ? ` · Sheet ${roll.weapon.tier}${roll.weapon.rank ? ' #' + roll.weapon.rank : ''}${rollNote}`
       : '';
-    return `${item.name} · ${item.itemType}${power}${gearTier}${sheet}`;
+    return `${item.name} · ${item.itemType}${power}${crafted}${gearTier}${sheet}`;
   });
 }
