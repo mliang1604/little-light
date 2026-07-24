@@ -653,7 +653,6 @@ button[type='submit']:disabled {
   margin: 0 0 0.75rem;
   color: var(--text-dim);
   font-size: 0.9rem;
-  max-width: 70ch;
 }
 
 .kondo-steps {
