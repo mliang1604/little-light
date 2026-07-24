@@ -1,7 +1,7 @@
-// Production Bungie app credentials (https://www.bungie.net/en/Application).
-// These are not secrets: API keys and public-client ids ship in the JS bundle
-// and are locked to the registered Origin Header.
+// Placeholder — the deploy workflow overwrites this file from repository
+// secrets (scripts/write-prod-env.mjs). Per Bungie's API terms, real keys
+// stay out of source control.
 export const environment = {
-  bungieApiKey: 'd5705d2bf99a4d8f832340f71ff9afd2',
-  bungieClientId: '54039',
+  bungieApiKey: '',
+  bungieClientId: '',
 };

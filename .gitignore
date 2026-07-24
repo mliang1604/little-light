@@ -29,6 +29,9 @@ yarn-error.log
 !.vscode/mcp.json
 .history/*
 
+# Bungie credentials live only locally / in CI secrets
+/src/environments/environment.development.ts
+
 # Miscellaneous
 /.angular/cache
 .sass-cache/
