@@ -28,10 +28,12 @@ const MAX_GEAR_TIER = 5;
       (dragend)="dragEnded.emit()"
     >
       @if (item().icon; as icon) {
-        <img class="tile-icon" [src]="root + icon" [alt]="item().name" loading="lazy" />
+        <!-- draggable=false keeps the tile div as the drag source; an image drag
+             carries the icon URL, which Edge answers with its split-screen panel. -->
+        <img class="tile-icon" [src]="root + icon" [alt]="item().name" loading="lazy" draggable="false" />
       }
       @if (item().watermark; as watermark) {
-        <img class="tile-watermark" [src]="root + watermark" alt="" loading="lazy" />
+        <img class="tile-watermark" [src]="root + watermark" alt="" loading="lazy" draggable="false" />
       }
       @if (pips().length > 0) {
         <span class="tile-tiers" aria-hidden="true">
@@ -74,7 +76,10 @@ export class ItemTile {
   }
 
   protected onDragStart(event: DragEvent): void {
-    if (!this.movable()) return;
+    if (!this.movable()) {
+      event.preventDefault();
+      return;
+    }
     event.dataTransfer?.setData('text/plain', this.item().instanceId ?? '');
     if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
     this.dragStarted.emit(this.item());
