@@ -36,14 +36,14 @@ Notes:
 - **Public** client type is correct for a static site — Confidential issues a client secret, which cannot be kept secret in browser-delivered JS. Public clients get 1-hour access tokens and no refresh token, so users re-authenticate when the token expires.
 - The basic "read profile information" grant is always included with sign-in. The single Destiny 2 read scope covers characters and (later) vault/inventory features. Add write scopes like *Move or equip gear* only when a feature actually needs them.
 
-### 2. Configure the environments
+### 2. Configure the credentials
 
-Fill in the API key and OAuth client id from each registered app:
+Per [Bungie's API terms](https://www.bungie.net/7/en/legal/terms), keys stay out of source control:
 
-- [src/environments/environment.development.ts](src/environments/environment.development.ts) — dev app credentials (used by `ng serve`)
-- [src/environments/environment.ts](src/environments/environment.ts) — production app credentials (used by `ng build`)
+- **Local dev**: `npm start` creates the untracked `src/environments/environment.development.ts` from its `.example` template on first run — put the dev app's key/client id there. It is gitignored and never committed.
+- **Production**: the deploy workflow generates `src/environments/environment.ts` from the repository secrets `BUNGIE_API_KEY` and `BUNGIE_CLIENT_ID` (`gh secret set BUNGIE_API_KEY`). The committed file holds empty placeholders only.
 
-Bungie API keys and public-client ids are not secrets (they ship in the JS bundle and are locked to the registered Origin Header), so committing them is fine.
+Note the inherent limit of a static SPA: the deployed JavaScript bundle necessarily contains the key at runtime (true of every browser-only Bungie app). Keeping it out of the repo means it isn't scrapable from source control and rotates without a commit — regenerate keys in the Bungie portal and update the secret if one is ever exposed.
 
 ### 3. Run it
 
