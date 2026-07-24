@@ -131,6 +131,15 @@ interface FilteredInventory {
                 <button
                   type="button"
                   class="chip-button"
+                  [disabled]="busy() || kondoBusy() !== null"
+                  title="Reload characters and vault from Bungie."
+                  (click)="refreshInventory()"
+                >
+                  ⟳ Refresh
+                </button>
+                <button
+                  type="button"
+                  class="chip-button"
                   [class.chip-on]="bigVault()"
                   [attr.aria-pressed]="bigVault()"
                   title="Makes the vault heading 300% bigger. That's it. That's the feature."
@@ -284,7 +293,7 @@ interface FilteredInventory {
                     <li>
                       <button
                         type="button"
-                        (click)="kondoRefresh()"
+                        (click)="refreshInventory()"
                         [disabled]="kondoBusy() !== null"
                       >
                         Dismantled — refresh
@@ -670,7 +679,7 @@ export class InventoryPage {
     }));
   }
 
-  protected kondoRefresh(): void {
+  protected refreshInventory(): void {
     const membership = this.account.selected();
     if (membership) void this.load(membership);
   }
