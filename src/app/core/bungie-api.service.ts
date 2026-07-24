@@ -119,6 +119,21 @@ export class BungieApiService {
     });
   }
 
+  /** Locks or unlocks an instanced item — needs the MoveEquipDestinyItems scope. */
+  async setLockState(args: {
+    membershipType: number;
+    characterId: string;
+    instanceId: string;
+    locked: boolean;
+  }): Promise<void> {
+    await this.request<number>('POST', '/Destiny2/Actions/Items/SetLockState/', {
+      state: args.locked,
+      itemId: args.instanceId,
+      characterId: args.characterId,
+      membershipType: args.membershipType,
+    });
+  }
+
   /** Full inventory for the signed-in player — needs the ReadDestinyInventoryAndVault scope. */
   getFullProfile(membershipType: number, membershipId: string): Promise<DestinyFullProfile> {
     return this.request<DestinyFullProfile>(

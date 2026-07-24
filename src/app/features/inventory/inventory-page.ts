@@ -17,6 +17,7 @@ import {
   POSTMASTER_CAPACITY,
   VAULT_CAPACITY,
   applyEquip,
+  applyLockState,
   applyMove,
   buildInventoryView,
   buildItemDetail,
@@ -251,6 +252,26 @@ interface FilteredInventory {
                       </span>
                     </li>
                   </ol>
+                  <div class="kondo-lock-row">
+                    <button
+                      type="button"
+                      (click)="kondoSetLockAll(true)"
+                      [disabled]="kondoBusy() !== null || unlockedWeapons().length === 0"
+                    >
+                      Lock all {{ unlockedWeapons().length }}
+                    </button>
+                    <button
+                      type="button"
+                      (click)="kondoSetLockAll(false)"
+                      [disabled]="kondoBusy() !== null || lockedWeapons().length === 0"
+                    >
+                      Unlock all {{ lockedWeapons().length }}
+                    </button>
+                    <span>
+                      Every weapon you own — characters and vault, equipped included. One call per
+                      weapon, so a big vault takes a few minutes.
+                    </span>
+                  </div>
                   @if (kondoBusy(); as progress) {
                     <p class="kondo-progress" role="status">{{ progress }}</p>
                   }
@@ -502,6 +523,29 @@ export class InventoryPage {
     planKondoDeal(this.kondoCandidates(), this.kondoSpace()),
   );
 
+  /** Every owned weapon — equipped, stored, and vaulted — for the bulk lock buttons. */
+  private readonly allWeapons = computed<readonly ItemView[]>(() => {
+    const view = this.view();
+    if (!view) return [];
+    return view.rows
+      .filter((row) => WEAPON_BUCKET_HASHES.has(row.hash))
+      .flatMap((row) => [
+        ...row.perCharacter.flatMap((cell) =>
+          cell.equipped ? [cell.equipped, ...cell.stored] : cell.stored,
+        ),
+        ...row.vault,
+      ])
+      .filter((item) => item.instanceId != null);
+  });
+
+  protected readonly lockedWeapons = computed(() =>
+    this.allWeapons().filter((item) => item.locked === true),
+  );
+
+  protected readonly unlockedWeapons = computed(() =>
+    this.allWeapons().filter((item) => item.locked !== true),
+  );
+
   constructor() {
     effect(() => {
       if (!this.auth.isSignedIn()) return;
@@ -549,6 +593,41 @@ export class InventoryPage {
   protected kondoRefresh(): void {
     const membership = this.account.selected();
     if (membership) void this.load(membership);
+  }
+
+  protected kondoSetLockAll(locked: boolean): void {
+    void this.kondoLockRun(locked);
+  }
+
+  private async kondoLockRun(locked: boolean): Promise<void> {
+    const membership = this.account.selected();
+    const characterId = this.activeCharacterId() ?? this.view()?.characters[0]?.characterId;
+    if (!membership || !characterId) return;
+    const items = locked ? this.unlockedWeapons() : this.lockedWeapons();
+    const verb = locked ? 'Locking' : 'Unlocking';
+    this.actionError.set(null);
+    let done = 0;
+    for (const item of items) {
+      const instanceId = item.instanceId;
+      if (!instanceId) continue;
+      this.kondoBusy.set(`${verb} ${done + 1} / ${items.length} — ${item.name}…`);
+      try {
+        await this.api.setLockState({
+          membershipType: membership.membershipType,
+          characterId,
+          instanceId,
+          locked,
+        });
+        const view = this.view();
+        if (view) this.view.set(applyLockState(view, instanceId, locked));
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'The lock change failed.';
+        this.actionError.set(`${item.name}: ${message}`);
+        break;
+      }
+      done++;
+    }
+    this.kondoBusy.set(null);
   }
 
   private async kondoRun(

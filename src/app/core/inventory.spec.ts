@@ -1,6 +1,7 @@
 import {
   GEAR_BUCKETS,
   applyEquip,
+  applyLockState,
   applyMove,
   buildInventoryView,
   buildItemDetail,
@@ -464,6 +465,18 @@ describe('item moves', () => {
     });
     expect(locateItem(view, 'eq')).toEqual({ kind: 'character', characterId: 'a', equipped: true });
     expect(locateItem(view, 'missing')).toBeNull();
+  });
+
+  it('applies a lock-state change wherever the item sits', () => {
+    const view = baseView();
+    const locked = applyLockState(view, 'vaulted', true);
+    const kinetic = locked.rows.find((r) => r.hash === KINETIC)!;
+    expect(kinetic.vault.find((i) => i.instanceId === 'vaulted')!.locked).toBe(true);
+    expect(kinetic.perCharacter[0]!.stored.find((i) => i.instanceId === 'held')!.locked).toBeUndefined();
+
+    const unlocked = applyLockState(locked, 'vaulted', false);
+    const kinetic2 = unlocked.rows.find((r) => r.hash === KINETIC)!;
+    expect(kinetic2.vault.find((i) => i.instanceId === 'vaulted')!.locked).toBeUndefined();
   });
 
   it('moves an item from a character to the vault and back', () => {

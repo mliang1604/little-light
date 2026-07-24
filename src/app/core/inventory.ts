@@ -31,6 +31,8 @@ export interface ItemView {
   readonly socketOptionNames?: readonly (readonly string[])[];
   /** True for crafted weapons (ItemState bit 8). */
   readonly crafted?: boolean;
+  /** True when the in-game lock is set (ItemState bit 1). */
+  readonly locked?: boolean;
 }
 
 export interface CharacterInfo {
@@ -122,6 +124,7 @@ export function toItemView(
     // 0 marks untiered legacy gear — treat it the same as absent.
     gearTier: instance?.gearTier || undefined,
     crafted: ((item.state ?? 0) & 8) !== 0 || undefined,
+    locked: ((item.state ?? 0) & 1) !== 0 || undefined,
     quantity: item.quantity,
     itemType: def.itemType,
     bucket: def.bucket,
@@ -494,6 +497,25 @@ export function applyMove(
   const vaultDelta =
     (target.kind === 'vault' ? 1 : 0) - (source.kind === 'vault' ? 1 : 0);
   return { ...view, rows, vaultTotal: view.vaultTotal + vaultDelta };
+}
+
+/** Returns the view with one instanced item's lock flag replaced, wherever it sits. */
+export function applyLockState(
+  view: InventoryView,
+  instanceId: string,
+  locked: boolean,
+): InventoryView {
+  const patch = (item: ItemView): ItemView =>
+    item.instanceId === instanceId ? { ...item, locked: locked || undefined } : item;
+  const rows = view.rows.map((row) => ({
+    ...row,
+    perCharacter: row.perCharacter.map((cell) => ({
+      equipped: cell.equipped && patch(cell.equipped),
+      stored: cell.stored.map(patch),
+    })),
+    vault: row.vault.map(patch),
+  }));
+  return { ...view, rows, otherVault: view.otherVault.map(patch) };
 }
 
 /** Equips a stored item on its character, swapping the previous equip into storage. */
