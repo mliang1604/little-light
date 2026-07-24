@@ -32,8 +32,7 @@ import type {
 import type { InventoryView, ItemDetailView, ItemView } from '../../core/inventory';
 import type { BreakerDef, LoadedDefs } from '../../core/manifest.service';
 import type { RollAssessment } from '../../core/rolls';
-import { DragState, DropTarget, dropKey } from './drop-target';
-import type { DropKind } from './drop-target';
+import { DragState, DropTarget } from './drop-target';
 import { ItemDetail } from './item-detail';
 import { ItemTile } from './item-tile';
 import type { ItemSelection } from './item-tile';
@@ -153,22 +152,18 @@ interface FilteredInventory {
               @for (cell of row.perCharacter; track $index; let charIndex = $index) {
                 <div
                   class="inv-cell"
-                  dropTarget="store"
+                  dropTarget
                   [dropBucket]="row.hash"
-                  [dropChar]="charIndex"
                   [class.drop-ok]="dropOk(row.hash)"
-                  [class.drop-hover]="isDropHover('store', row.hash, charIndex)"
                   (dropped)="onDropToCharacter(row.hash, charIndex)"
                 >
                   <h3 class="inv-label">{{ row.label }}</h3>
                   <div class="inv-bucket-row">
                     <div
                       class="inv-equipped"
-                      dropTarget="equip"
+                      dropTarget
                       [dropBucket]="row.hash"
-                      [dropChar]="charIndex"
                       [class.drop-ok]="dropOk(row.hash)"
-                      [class.drop-hover]="isDropHover('equip', row.hash, charIndex)"
                       (dropped)="onDropToEquip(row.hash, charIndex)"
                     >
                       @if (cell.equipped; as equipped) {
@@ -199,10 +194,9 @@ interface FilteredInventory {
               }
               <div
                 class="inv-cell inv-vault-cell"
-                dropTarget="vault"
+                dropTarget
                 [dropBucket]="row.hash"
                 [class.drop-ok]="dropOk(row.hash)"
-                [class.drop-hover]="isDropHover('vault', row.hash)"
                 (dropped)="onDropToVault(row.hash)"
               >
                 @if (row.vault.length > 0 || !f.active) {
@@ -364,10 +358,6 @@ export class InventoryPage {
 
   protected dropOk(bucketHash: number): boolean {
     return this.drag.dragging()?.bucket === bucketHash;
-  }
-
-  protected isDropHover(kind: DropKind, bucketHash: number, charIndex?: number): boolean {
-    return this.drag.hover() === dropKey(kind, bucketHash, charIndex);
   }
 
   protected endDrag(): void {

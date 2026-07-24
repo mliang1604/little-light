@@ -679,46 +679,6 @@ app-item-tile.tile-busy {
   outline: 2px dashed rgb(245 220 86 / 0.45);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
-  position: relative;
-  /* Keep the negative-z overlay between this cell's background and its
-     tiles; without a stacking context it escapes behind the panel. */
-  isolation: isolate;
-}
-
-/* The lock-on tint animates only as overlay opacity (compositor-only —
-   painting the cell itself re-rasterizes every tile in it per frame, which
-   at desktop widths cost 30-70ms a frame). The wash is height-capped so the
-   transient GPU layer stays small even on a vault cell thousands of pixels
-   tall; no will-change, so no layer outlives the 100ms fade. */
-.inv-cell.drop-ok::before,
-.inv-equipped.drop-ok::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: min(100%, 220px);
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(
-    180deg,
-    rgb(245 220 86 / 0.16),
-    rgb(245 220 86 / 0.06) 55%,
-    rgb(245 220 86 / 0)
-  );
-  opacity: 0;
-  transition: opacity 100ms ease;
-  pointer-events: none;
-}
-
-/* The cell the drag is currently over: solid gold lock-on, lit from above. */
-.inv-cell.drop-hover,
-.inv-equipped.drop-hover {
-  outline-style: solid;
-  outline-color: var(--accent);
-}
-
-.inv-cell.drop-hover::before,
-.inv-equipped.drop-hover::before {
-  opacity: 1;
 }
 
 .action-error {
