@@ -601,15 +601,20 @@ export class InventoryPage {
 
   private async kondoLockRun(locked: boolean): Promise<void> {
     const membership = this.account.selected();
-    const characterId = this.activeCharacterId() ?? this.view()?.characters[0]?.characterId;
-    if (!membership || !characterId) return;
+    const fallbackId = this.activeCharacterId() ?? this.view()?.characters[0]?.characterId;
+    if (!membership || !fallbackId) return;
     const items = locked ? this.unlockedWeapons() : this.lockedWeapons();
     const verb = locked ? 'Locking' : 'Unlocking';
     this.actionError.set(null);
     let done = 0;
     for (const item of items) {
       const instanceId = item.instanceId;
-      if (!instanceId) continue;
+      const view = this.view();
+      if (!instanceId || !view) continue;
+      // SetLockState needs the holding character as context — any character
+      // works for vault items, but another character's item is "not found".
+      const source = locateItem(view, instanceId);
+      const characterId = source?.kind === 'character' ? source.characterId : fallbackId;
       this.kondoBusy.set(`${verb} ${done + 1} / ${items.length} — ${item.name}…`);
       try {
         await this.api.setLockState({
