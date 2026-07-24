@@ -290,8 +290,8 @@ interface FilteredInventory {
                         Dismantled — refresh
                       </button>
                       <span>
-                        In game, dismantle everything unequipped on your {{ activeClassName() }}
-                        (unlock first if needed), then refresh here and deal the next round.
+                        In game, dismantle what doesn't spark joy and lock what does. Refresh
+                        here, Clear sends the locked keepers home, and the next deal begins.
                       </span>
                     </li>
                   </ol>
@@ -547,17 +547,16 @@ export class InventoryPage {
 
   protected readonly filterActive = computed(() => !isEmptyFilter(this.filters()));
 
-  /** Every unequipped weapon on the active character — filter does not apply,
-   *  but the locked safeguard does: Kondo never moves locked weapons. */
+  /** Every unequipped weapon on the active character — locked included: a
+   *  lock means "never shard", not "never move", and clearing is how locked
+   *  keepers get home to the vault between rounds. */
   protected readonly kondoClearItems = computed<readonly ItemView[]>(() => {
     const idx = this.activeCharIndex();
     const view = this.view();
     if (!view || idx < 0) return [];
-    const skipLocked = this.kondoGuards().locked;
     return view.rows
       .filter((row) => WEAPON_BUCKET_HASHES.has(row.hash))
-      .flatMap((row) => row.perCharacter[idx]?.stored ?? [])
-      .filter((item) => !(skipLocked && item.locked === true));
+      .flatMap((row) => row.perCharacter[idx]?.stored ?? []);
   });
 
   private readonly kondoSpace = computed<ReadonlyMap<number, number>>(() => {
