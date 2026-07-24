@@ -85,6 +85,15 @@ export const POSTMASTER_CAPACITY = 21;
 
 const FALLBACK_DEF: ItemDefLite = { name: 'Unknown item', tier: 0, bucket: 0, itemType: '' };
 
+/**
+ * Sandbox rules the API does not express per item (verified: definitions and
+ * instances carry breakers only for intrinsic exotics). Same approach as DIM's
+ * hardcoded tables; extend as the sandbox changes.
+ */
+const WEAPON_TYPE_BREAKERS: Readonly<Record<string, number>> = {
+  Glaive: 3, // shield bash staggers Unstoppables
+};
+
 type Instances = Readonly<Record<string, DestinyItemInstance>>;
 
 type SocketsMap = Readonly<Record<string, DestinyItemSocketsComponent>>;
@@ -113,7 +122,8 @@ export function toItemView(
     itemType: def.itemType,
     bucket: def.bucket,
     damageType: instance?.damageType || undefined,
-    breakerType: instance?.breakerType || undefined,
+    breakerType:
+      def.breaker || WEAPON_TYPE_BREAKERS[def.itemType] || instance?.breakerType || undefined,
     socketOptionNames: buildSocketOptionNames(item.itemInstanceId, defs, socketsMap, reusableMap),
   };
 }

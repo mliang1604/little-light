@@ -109,10 +109,19 @@ describe('toItemView', () => {
     expect(view.gearTier).toBeUndefined();
   });
 
-  it('carries the intrinsic champion breaker type', () => {
-    const view = toItemView(item(2, KINETIC, 'inst-1'), DEFS, { 'inst-1': { breakerType: 3 } });
-    expect(view.breakerType).toBe(3);
-    expect(toItemView(item(2, KINETIC, 'inst-1'), DEFS, {}).breakerType).toBeUndefined();
+  it('resolves breakers from the definition, archetype rules, then the instance', () => {
+    const defsWithBreakers: ItemDefs = new Map([
+      ...DEFS,
+      [7, def({ name: 'Wish-Ender', tier: 6, breaker: 1 })],
+      [8, def({ name: 'Vertiginous', itemType: 'Glaive' })],
+    ]);
+    expect(toItemView(item(7, KINETIC, 'i'), defsWithBreakers, {}).breakerType).toBe(1);
+    // Glaives stagger by sandbox rule even though their defs carry no breaker.
+    expect(toItemView(item(8, KINETIC, 'i'), defsWithBreakers, {}).breakerType).toBe(3);
+    expect(
+      toItemView(item(2, KINETIC, 'i'), defsWithBreakers, { i: { breakerType: 2 } }).breakerType,
+    ).toBe(2);
+    expect(toItemView(item(2, KINETIC, 'i'), defsWithBreakers, {}).breakerType).toBeUndefined();
   });
 
   it('collects per-socket option names from plugged and reusable plugs', () => {

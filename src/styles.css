@@ -915,12 +915,21 @@ app-item-tile.perfect-roll .tile-god {
 }
 
 .detail-breaker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   font-size: 0.7rem;
-  padding: 0.05rem 0.45rem;
+  padding: 0.1rem 0.45rem;
   border: 1px solid rgb(232 177 60 / 0.6);
   border-radius: 999px;
   color: #e8c96a;
   white-space: nowrap;
+}
+
+.detail-breaker-icon {
+  width: 13px;
+  height: 13px;
+  display: block;
 }
 
 .detail-close {

@@ -26,13 +26,12 @@ export interface ManifestInfo {
   readonly itemLitePath: string;
   readonly statDefPath: string;
   readonly socketCategoryDefPath: string;
+  readonly breakerDefPath: string;
 }
 
 interface RawFullItemDef {
   readonly displayProperties?: { readonly description?: string };
   readonly perks?: readonly { readonly perkHash: number }[];
-  /** Intrinsic champion breaker (definition-level only; instances never carry it). */
-  readonly breakerType?: number;
   readonly sockets?: {
     readonly socketCategories?: readonly SocketCategoryInfo[];
   };
@@ -48,8 +47,6 @@ export interface ItemDefExtras {
   readonly description: string;
   /** Sandbox perks carry the real effect text for catalysts, mods, and traits. */
   readonly perkHashes: readonly number[];
-  /** 1 Anti-Barrier, 2 Overload, 3 Unstoppable; absent for weapons without one. */
-  readonly breakerType?: number;
   readonly socketCategories: readonly SocketCategoryInfo[];
 }
 
@@ -102,10 +99,17 @@ export class BungieApiService {
     const itemLitePath = en?.['DestinyInventoryItemLiteDefinition'];
     const statDefPath = en?.['DestinyStatDefinition'];
     const socketCategoryDefPath = en?.['DestinySocketCategoryDefinition'];
-    if (!itemLitePath || !statDefPath || !socketCategoryDefPath) {
+    const breakerDefPath = en?.['DestinyBreakerTypeDefinition'];
+    if (!itemLitePath || !statDefPath || !socketCategoryDefPath || !breakerDefPath) {
       throw new BungieApiError('Manifest is missing English definitions.');
     }
-    return { version: manifest.version, itemLitePath, statDefPath, socketCategoryDefPath };
+    return {
+      version: manifest.version,
+      itemLitePath,
+      statDefPath,
+      socketCategoryDefPath,
+      breakerDefPath,
+    };
   }
 
   /**
@@ -122,7 +126,6 @@ export class BungieApiService {
         .then((def) => ({
           description: def.displayProperties?.description ?? '',
           perkHashes: (def.perks ?? []).map((perk) => perk.perkHash),
-          breakerType: def.breakerType || undefined,
           socketCategories: def.sockets?.socketCategories ?? [],
         }))
         .catch((err: unknown) => {

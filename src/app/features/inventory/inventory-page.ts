@@ -18,7 +18,7 @@ import {
   buildInventoryView,
   buildItemDetail,
 } from '../../core/inventory';
-import { BUNGIE_ROOT, BungieApiError, CLASS_NAMES } from '../../core/bungie';
+import { BREAKER_NAMES, BUNGIE_ROOT, BungieApiError, CLASS_NAMES } from '../../core/bungie';
 import type {
   DestinyCharacter,
   DestinyFullProfile,
@@ -26,7 +26,7 @@ import type {
   UserInfoCard,
 } from '../../core/bungie';
 import type { InventoryView, ItemDetailView, ItemView } from '../../core/inventory';
-import type { LoadedDefs } from '../../core/manifest.service';
+import type { BreakerDef, LoadedDefs } from '../../core/manifest.service';
 import type { RollAssessment } from '../../core/rolls';
 import { ItemDetail } from './item-detail';
 import { ItemTile } from './item-tile';
@@ -235,7 +235,7 @@ export class InventoryPage {
     detail: ItemDetailView;
     anchorEl: HTMLElement;
     roll: RollAssessment | null;
-    breaker: number | null;
+    breaker: BreakerDef | null;
   } | null>(null);
 
   private defs: LoadedDefs | null = null;
@@ -317,16 +317,16 @@ export class InventoryPage {
     if (!defs || !profileData) return;
     const { item, anchorEl } = selection;
     let categories: readonly SocketCategoryInfo[] = [];
-    let breaker: number | null = null;
     if (item.instanceId) {
       try {
-        const extras = await this.api.getItemExtras(item.itemHash);
-        categories = extras.socketCategories;
-        breaker = extras.breakerType ?? null;
+        categories = (await this.api.getItemExtras(item.itemHash)).socketCategories;
       } catch {
         // Without the socket layout, every plug falls back to the mods list.
       }
     }
+    const breaker = item.breakerType
+      ? (defs.breakers.get(item.breakerType) ?? { name: BREAKER_NAMES[item.breakerType] ?? '' })
+      : null;
     this.selected.set({
       detail: buildItemDetail(
         item,
