@@ -2,7 +2,7 @@
 
 A lightweight companion app for [Destiny 2](https://www.bungie.net/7/en/Destiny/NewLight): look up any Guardian by Bungie Name, or sign in with Bungie.net to see your own characters. Built with Angular and the [Bungie.net API](https://bungie-net.github.io/), deployed as a static site on GitHub Pages — no backend required.
 
-**Live:** <https://mliang1604.github.io/little-light/>
+**Live:** <https://little-light.net/>
 
 ## Features
 
@@ -25,11 +25,11 @@ Create applications at <https://www.bungie.net/en/Application>. Each Bungie app 
 | Field | Local dev app | Production app |
 | --- | --- | --- |
 | Application Status | Active | Active |
-| Website | `https://localhost:4200/` | `https://mliang1604.github.io/little-light/` |
+| Website | `https://localhost:4200/` | `https://little-light.net/` |
 | OAuth Client Type | **Public** | **Public** |
-| Redirect URL | `https://localhost:4200/auth/callback` | `https://mliang1604.github.io/little-light/auth/callback` |
+| Redirect URL | `https://localhost:4200/auth/callback` | `https://little-light.net/auth/callback` |
 | Scope | ✅ Read your Destiny 2 information (Vault, Inventory, and Vendors) — leave the rest unchecked | same |
-| Origin Header | `https://localhost:4200` | `https://mliang1604.github.io` |
+| Origin Header | `https://localhost:4200` | `https://little-light.net` |
 
 Notes:
 
@@ -67,9 +67,9 @@ npm run sheet:convert -- "path/to/Destiny 2_ Endgame Analysis.xlsx"
 
 ## Deployment
 
-Every push to `main` deploys to GitHub Pages via [.github/workflows/deploy.yml](.github/workflows/deploy.yml): it builds with `--base-href /little-light/`, copies `index.html` to `404.html` as an SPA fallback (which also keeps the `/auth/callback` route working on Pages), and publishes `dist/little-light/browser`.
+Every push to `main` deploys to GitHub Pages via [.github/workflows/deploy.yml](.github/workflows/deploy.yml): it copies `index.html` to `404.html` as an SPA fallback (which also keeps the `/auth/callback` route working on Pages) and publishes `dist/little-light/browser` to the custom domain **little-light.net** (A records at the apex → GitHub Pages IPs, `www` CNAME → `mliang1604.github.io`).
 
-One-time repo setting: **Settings → Pages → Source: GitHub Actions**.
+One-time repo settings: **Settings → Pages → Source: GitHub Actions**, custom domain `little-light.net`, Enforce HTTPS.
 
 ## License
 

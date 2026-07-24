@@ -16,4 +16,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test -- --watch=false
-      - run: npm run build -- --base-href /little-light/
+      - run: npm run build -- --base-href /
