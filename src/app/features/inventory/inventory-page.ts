@@ -273,7 +273,12 @@ interface FilteredInventory {
                     </span>
                   </div>
                   @if (kondoBusy(); as progress) {
-                    <p class="kondo-progress" role="status">{{ progress }}</p>
+                    <p class="kondo-progress" role="status">
+                      {{ progress }}
+                      <button type="button" class="link-button" (click)="kondoRequestCancel()">
+                        Cancel
+                      </button>
+                    </p>
                   }
                 </section>
               }
@@ -406,6 +411,7 @@ export class InventoryPage {
   protected readonly activeCharacterId = signal<string | null>(null);
   protected readonly kondoMode = signal(false);
   protected readonly kondoBusy = signal<string | null>(null);
+  private kondoCancelRequested = false;
   protected readonly bigVault = signal(false);
   protected readonly infiniteVault = signal(false);
   protected readonly vaultDenominator = computed(() =>
@@ -599,6 +605,11 @@ export class InventoryPage {
     void this.kondoLockRun(locked);
   }
 
+  protected kondoRequestCancel(): void {
+    this.kondoCancelRequested = true;
+    this.kondoBusy.set('Stopping after the current weapon…');
+  }
+
   private async kondoLockRun(locked: boolean): Promise<void> {
     const membership = this.account.selected();
     const fallbackId = this.activeCharacterId() ?? this.view()?.characters[0]?.characterId;
@@ -606,8 +617,10 @@ export class InventoryPage {
     const items = locked ? this.unlockedWeapons() : this.lockedWeapons();
     const verb = locked ? 'Locking' : 'Unlocking';
     this.actionError.set(null);
+    this.kondoCancelRequested = false;
     let done = 0;
     for (const item of items) {
+      if (this.kondoCancelRequested) break;
       const instanceId = item.instanceId;
       const view = this.view();
       if (!instanceId || !view) continue;
@@ -640,8 +653,10 @@ export class InventoryPage {
     items: readonly ItemView[],
     target: () => MoveTarget,
   ): Promise<void> {
+    this.kondoCancelRequested = false;
     let done = 0;
     for (const item of items) {
+      if (this.kondoCancelRequested) break;
       this.kondoBusy.set(`${label} ${done + 1} / ${items.length} — ${item.name}…`);
       await this.moveItem(item, target());
       // moveItem reports failures through actionError; stop before the next
