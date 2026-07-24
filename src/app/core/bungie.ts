@@ -90,10 +90,19 @@ export interface SocketCategoryInfo {
   readonly socketIndexes: readonly number[];
 }
 
+/** Live activity state per character (component 204); hash 0 means not in game. */
+export interface DestinyCharacterActivities {
+  readonly currentActivityHash: number;
+  readonly dateActivityStarted: string;
+}
+
 export interface DestinyFullProfile extends DestinyProfile {
   readonly profileInventory: { readonly data?: DestinyItemList };
   readonly characterInventories: { readonly data?: Readonly<Record<string, DestinyItemList>> };
   readonly characterEquipment: { readonly data?: Readonly<Record<string, DestinyItemList>> };
+  readonly characterActivities?: {
+    readonly data?: Readonly<Record<string, DestinyCharacterActivities>>;
+  };
   readonly itemComponents: {
     readonly instances: { readonly data?: Readonly<Record<string, DestinyItemInstance>> };
     readonly stats?: { readonly data?: Readonly<Record<string, DestinyItemStatsComponent>> };
