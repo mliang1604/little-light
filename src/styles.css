@@ -665,6 +665,15 @@ app-item-tile.perfect-roll .tile-god {
   outline-offset: 1px;
 }
 
+/* Tile artwork and badges are display-only — the tile itself handles every
+   interaction. Keeping them out of hit testing matters: the browser hit-tests
+   on each mouse packet, and over ~7000 tile children at high polling rates
+   that alone stalled frame production (p95 350ms moving the mouse across the
+   grid; 10ms with this rule — measured on live data). */
+.tile > * {
+  pointer-events: none;
+}
+
 .tile[draggable='true'] {
   cursor: grab;
 }
