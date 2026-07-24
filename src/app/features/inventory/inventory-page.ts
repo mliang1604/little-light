@@ -105,7 +105,12 @@ interface FilteredInventory {
         <div class="inv-workspace">
           <div class="inv-grid" [style.--char-count]="f.view.characters.length || 1">
             @for (c of f.view.characters; track c.characterId) {
-              <header class="inv-char-header" [style.background-image]="emblemUrl(c.character)">
+              <header
+                class="inv-char-header"
+                [class.char-active]="c.characterId === activeCharacterId()"
+                [style.background-image]="emblemUrl(c.character)"
+                [title]="c.characterId === activeCharacterId() ? 'Playing now' : ''"
+              >
                 <span class="inv-char-class">{{ classNames[c.character.classType] ?? '?' }}</span>
                 <span class="inv-char-light">✦ {{ c.character.light }}</span>
               </header>
@@ -295,6 +300,7 @@ export class InventoryPage {
   protected readonly view = signal<InventoryView | null>(null);
   protected readonly filters = signal<InventoryFilterState>(EMPTY_FILTERS);
   protected readonly pending = signal<ReadonlySet<string>>(new Set());
+  protected readonly activeCharacterId = signal<string | null>(null);
   protected readonly bigVault = signal(false);
   protected readonly infiniteVault = signal(false);
   protected readonly vaultDenominator = computed(() =>
@@ -528,6 +534,9 @@ export class InventoryPage {
       ]);
       this.defs = defs;
       this.profileData = full;
+      const activities = full.characterActivities?.data ?? {};
+      const active = Object.entries(activities).find(([, a]) => a.currentActivityHash !== 0);
+      this.activeCharacterId.set(active?.[0] ?? null);
       this.view.set(buildInventoryView(full, defs.items, defs.breakerPerks));
     } catch (err) {
       if (err instanceof BungieApiError && err.status === 401) {

@@ -16,11 +16,12 @@ import type {
 const PROFILE_COMPONENTS = '100,200';
 
 /**
- * Adds 102 ProfileInventories (vault), 201 CharacterInventories, 205 CharacterEquipment,
+ * Adds 102 ProfileInventories (vault), 201 CharacterInventories, 204 CharacterActivities
+ * (which character is in-game right now), 205 CharacterEquipment,
  * 300 ItemInstances, 302 ItemPerks (live sandbox perks — source of champion breakers),
  * 304 ItemStats, 305 ItemSockets, 310 ItemReusablePlugs.
  */
-const INVENTORY_COMPONENTS = '100,102,200,201,205,300,302,304,305,310';
+const INVENTORY_COMPONENTS = '100,102,200,201,204,205,300,302,304,305,310';
 
 export interface ManifestInfo {
   readonly version: string;
