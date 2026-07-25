@@ -34,7 +34,33 @@ interface ShoppingGroup {
   readonly rows: readonly ShoppingRow[];
 }
 
+type ShopStatus = 'unowned' | 'owned' | 'satisfied';
+
+interface ShopFilterState {
+  readonly text: string;
+  readonly tiers: readonly string[];
+  readonly types: readonly string[];
+  readonly sources: readonly string[];
+  readonly statuses: readonly ShopStatus[];
+}
+
+const EMPTY_SHOP_FILTERS: ShopFilterState = {
+  text: '',
+  tiers: [],
+  types: [],
+  sources: [],
+  statuses: [],
+};
+
+const STATUS_OPTIONS: readonly { readonly value: ShopStatus; readonly label: string }[] = [
+  { value: 'unowned', label: 'Not owned' },
+  { value: 'owned', label: 'Owned ✔' },
+  { value: 'satisfied', label: 'Roll satisfied ★' },
+];
+
 const PRIORITY_ORDER = ['high', 'medium', 'low'];
+
+const SHOP_TIER_ORDER = ['S', 'A', 'B', 'C', 'D', 'E', 'F'];
 
 const WEAPON_BUCKETS = new Set([1498876634, 2465295065, 953998645]);
 
@@ -67,9 +93,62 @@ function buildPlugIndex(items: ItemDefs | undefined): DefIndex {
   return new Map([...scored].map(([key, value]) => [key, value.def]));
 }
 
+function rowStatus(row: ShoppingRow): ShopStatus {
+  return row.satisfied ? 'satisfied' : row.owned ? 'owned' : 'unowned';
+}
+
+function rowMatches(row: ShoppingRow, state: ShopFilterState): boolean {
+  const text = state.text.trim();
+  if (text) {
+    const query = normalizeName(text);
+    const haystack = [
+      row.item.name,
+      row.item.role,
+      row.item.source,
+      ...row.item.col1,
+      ...row.item.col2,
+      ...row.item.alternatives,
+    ];
+    if (!haystack.some((entry) => normalizeName(entry).includes(query))) return false;
+  }
+  if (state.tiers.length > 0) {
+    if (!row.sheet?.tier || !state.tiers.includes(row.sheet.tier)) return false;
+  }
+  if (state.types.length > 0) {
+    if (!row.sheet?.type || !state.types.includes(row.sheet.type)) return false;
+  }
+  if (state.sources.length > 0 && !state.sources.includes(row.item.source)) return false;
+  if (state.statuses.length > 0) {
+    const status = rowStatus(row);
+    // "Owned" includes satisfied rolls — those are owned too.
+    const matched = state.statuses.some(
+      (wanted) => wanted === status || (wanted === 'owned' && status === 'satisfied'),
+    );
+    if (!matched) return false;
+  }
+  return true;
+}
+
+function toggleValue<T>(values: readonly T[], value: T): readonly T[] {
+  return values.includes(value) ? values.filter((v) => v !== value) : [...values, value];
+}
+
+interface ChipView {
+  readonly key: string;
+  readonly label: string;
+  readonly selectedCount: number;
+  readonly options: readonly {
+    readonly key: string;
+    readonly label: string;
+    readonly selected: boolean;
+  }[];
+  readonly toggle: (key: string) => void;
+}
+
 @Component({
   selector: 'app-shopping-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:click)': 'openChip.set(null)' },
   template: `
     <h2 class="shop-title">Shopping List</h2>
     <p class="lede">
@@ -90,27 +169,78 @@ function buildPlugIndex(items: ItemDefs | undefined): DefIndex {
       <p class="error" role="alert">{{ message }}</p>
     }
 
-    @for (group of groups(); track group.priority) {
+    @if (groups().length > 0) {
+      <div class="filter-bar shop-filter-bar" (click)="$event.stopPropagation()">
+        <input
+          class="filter-text"
+          type="search"
+          placeholder="Search weapons, perks & sources…"
+          [value]="filters().text"
+          (input)="onText($event)"
+        />
+        @for (chip of chips(); track chip.key) {
+          <div class="chip">
+            <button
+              type="button"
+              class="chip-button"
+              [class.chip-on]="chip.selectedCount > 0"
+              (click)="toggleChip(chip.key)"
+            >
+              {{ chip.label }}@if (chip.selectedCount > 0) {<span> · {{ chip.selectedCount }}</span>}
+            </button>
+            @if (openChip() === chip.key) {
+              <div class="chip-panel">
+                @for (option of chip.options; track option.key) {
+                  <label class="chip-option">
+                    <input
+                      type="checkbox"
+                      [checked]="option.selected"
+                      (change)="chip.toggle(option.key)"
+                    />
+                    <span>{{ option.label }}</span>
+                  </label>
+                }
+              </div>
+            }
+          </div>
+        }
+        @if (!isEmptyFilters()) {
+          <button type="button" class="link-button" (click)="clearAll()">Clear</button>
+        }
+        <span class="filter-count">{{ shownCount() }} / {{ totalCount() }}</span>
+      </div>
+    }
+
+    @for (group of filteredGroups(); track group.priority) {
       <section class="shop-group">
         <h3 class="inv-label">
           {{ group.priority }} priority <span class="inv-count">{{ group.rows.length }}</span>
         </h3>
-        <div class="shop-rows">
+        <div class="shop-grid">
           @for (row of group.rows; track row.item.name + row.item.role) {
-            <div class="shop-row" [class.shop-row-owned]="row.owned">
-              <span [class]="'tile shop-thumb tier-' + (weaponDef(row.item.name)?.tier ?? 0)">
-                @if (weaponDef(row.item.name); as def) {
-                  @if (def.icon; as icon) {
-                    <img class="tile-icon" [src]="root + icon" [alt]="row.item.name" loading="lazy" />
+            <article class="shop-card" [class.shop-row-owned]="row.owned">
+              <header
+                [class]="
+                  'detail-header shop-card-header tier-h-' + (weaponDef(row.item.name)?.tier ?? 0)
+                "
+              >
+                <span [class]="'tile shop-thumb tier-' + (weaponDef(row.item.name)?.tier ?? 0)">
+                  @if (weaponDef(row.item.name); as def) {
+                    @if (def.icon; as icon) {
+                      <img
+                        class="tile-icon"
+                        [src]="root + icon"
+                        [alt]="row.item.name"
+                        loading="lazy"
+                      />
+                    }
+                    @if (def.watermark; as watermark) {
+                      <img class="tile-watermark" [src]="root + watermark" alt="" loading="lazy" />
+                    }
                   }
-                  @if (def.watermark; as watermark) {
-                    <img class="tile-watermark" [src]="root + watermark" alt="" loading="lazy" />
-                  }
-                }
-              </span>
-              <div class="shop-body">
-                <div class="shop-main">
-                  <span class="shop-name">
+                </span>
+                <div class="detail-title">
+                  <h2 class="shop-name">
                     {{ row.item.name }}
                     @if (row.satisfied) {
                       <span class="shop-star" title="You already own a roll with the wanted perks"
@@ -119,9 +249,11 @@ function buildPlugIndex(items: ItemDefs | undefined): DefIndex {
                     } @else if (row.owned) {
                       <span class="shop-check" title="Owned">✔</span>
                     }
-                  </span>
-                  <span class="shop-role">{{ row.item.role }}</span>
+                  </h2>
+                  <p>{{ row.item.role }}</p>
                 </div>
+              </header>
+              <div class="shop-card-body">
                 <div class="shop-source">{{ row.item.source }}</div>
                 @if (row.sheet; as sheet) {
                   <div class="shop-analysis">
@@ -182,13 +314,15 @@ function buildPlugIndex(items: ItemDefs | undefined): DefIndex {
                   </div>
                 }
               </div>
-            </div>
+            </article>
           }
         </div>
       </section>
     } @empty {
       @if (rolls.state() === 'error') {
         <p class="error">The Endgame Analysis data could not be loaded.</p>
+      } @else if (groups().length > 0) {
+        <p class="lede">Nothing matches these filters.</p>
       } @else {
         <p class="lede">Loading the list…</p>
       }
@@ -204,6 +338,8 @@ export class ShoppingPage {
 
   protected readonly root = BUNGIE_ROOT;
   protected readonly error = signal<string | null>(null);
+  protected readonly filters = signal<ShopFilterState>(EMPTY_SHOP_FILTERS);
+  protected readonly openChip = signal<string | null>(null);
   private readonly defs = signal<LoadedDefs | null>(null);
   private readonly ownedIndex = signal<OwnedIndex | null>(null);
   private loadedId: string | null = null;
@@ -232,6 +368,33 @@ export class ShoppingPage {
       priority,
       rows: byPriority.get(priority) ?? [],
     }));
+  });
+
+  protected readonly filteredGroups = computed<readonly ShoppingGroup[]>(() => {
+    const state = this.filters();
+    return this.groups()
+      .map((group) => ({ ...group, rows: group.rows.filter((row) => rowMatches(row, state)) }))
+      .filter((group) => group.rows.length > 0);
+  });
+
+  protected readonly totalCount = computed(() =>
+    this.groups().reduce((count, group) => count + group.rows.length, 0),
+  );
+
+  protected readonly shownCount = computed(() =>
+    this.filteredGroups().reduce((count, group) => count + group.rows.length, 0),
+  );
+
+  private readonly facets = computed(() => {
+    const rows = this.groups().flatMap((group) => group.rows);
+    const tiers = SHOP_TIER_ORDER.filter((tier) => rows.some((row) => row.sheet?.tier === tier));
+    const types = [
+      ...new Set(rows.map((row) => row.sheet?.type).filter((type): type is string => !!type)),
+    ].sort((a, b) => a.localeCompare(b));
+    const sources = [
+      ...new Set(rows.map((row) => row.item.source).filter((source) => source.length > 0)),
+    ].sort((a, b) => a.localeCompare(b));
+    return { tiers, types, sources };
   });
 
   constructor() {
@@ -265,6 +428,77 @@ export class ShoppingPage {
 
   protected plugDef(name: string): ItemDefLite | undefined {
     return this.plugIndex().get(normalizeName(name));
+  }
+
+  protected chips(): readonly ChipView[] {
+    const state = this.filters();
+    const facets = this.facets();
+    const facetChip = (
+      key: string,
+      label: string,
+      values: readonly string[],
+      selected: readonly string[],
+      toggle: (value: string) => void,
+    ): ChipView => ({
+      key,
+      label,
+      selectedCount: selected.length,
+      options: values.map((value) => ({
+        key: value,
+        label: value,
+        selected: selected.includes(value),
+      })),
+      toggle,
+    });
+    return [
+      facetChip('tier', 'Tier', facets.tiers, state.tiers, (v) =>
+        this.patch({ tiers: toggleValue(state.tiers, v) }),
+      ),
+      facetChip('type', 'Type', facets.types, state.types, (v) =>
+        this.patch({ types: toggleValue(state.types, v) }),
+      ),
+      facetChip('source', 'Source', facets.sources, state.sources, (v) =>
+        this.patch({ sources: toggleValue(state.sources, v) }),
+      ),
+      {
+        key: 'status',
+        label: 'Status',
+        selectedCount: state.statuses.length,
+        options: STATUS_OPTIONS.map((o) => ({
+          key: o.value,
+          label: o.label,
+          selected: state.statuses.includes(o.value),
+        })),
+        toggle: (key) => this.patch({ statuses: toggleValue(state.statuses, key as ShopStatus) }),
+      },
+    ];
+  }
+
+  protected toggleChip(key: string): void {
+    this.openChip.update((open) => (open === key ? null : key));
+  }
+
+  protected onText(event: Event): void {
+    this.patch({ text: (event.target as HTMLInputElement).value });
+  }
+
+  protected isEmptyFilters(): boolean {
+    const state = this.filters();
+    return (
+      state.text.trim() === '' &&
+      state.tiers.length === 0 &&
+      state.types.length === 0 &&
+      state.sources.length === 0 &&
+      state.statuses.length === 0
+    );
+  }
+
+  protected clearAll(): void {
+    this.filters.set(EMPTY_SHOP_FILTERS);
+  }
+
+  private patch(partial: Partial<ShopFilterState>): void {
+    this.filters.set({ ...this.filters(), ...partial });
   }
 
   private toRow(item: SheetShoppingItem, owned: OwnedIndex | null): ShoppingRow {
