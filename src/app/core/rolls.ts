@@ -130,15 +130,23 @@ export function evaluateRoll(
     return found;
   };
 
-  // Sockets recognized as barrel, mag, or origin are off limits to the trait
-  // columns: an origin trait sharing a name with a sheet perk would otherwise
-  // inflate the perk matches and defeat the distinct-socket god-roll guard.
   const barrelSockets = matchingSockets(weapon.columns.barrel);
   const magSockets = matchingSockets(weapon.columns.mag);
   const originSockets = matchingSockets(weapon.columns.origin);
-  const reserved = new Set([...barrelSockets, ...magSockets, ...originSockets]);
+
+  // A socket only serves the trait columns if it offers a recommended perk of
+  // its own — one not doubling as a barrel, mag, or origin recommendation.
+  // Fractethyst's origin socket shared its name with a sheet perk and would
+  // otherwise hand the distinct-socket god-roll guard a second index.
+  const nonPerkNames = new Set(
+    [...weapon.columns.barrel, ...weapon.columns.mag, ...weapon.columns.origin].map(normalizeName),
+  );
+  const perkNames = [...weapon.columns.perk1, ...weapon.columns.perk2].map(normalizeName);
+  const servesTraits = (options: ReadonlySet<string>): boolean =>
+    perkNames.some((name) => options.has(name) && !nonPerkNames.has(name)) ||
+    ![...nonPerkNames].some((name) => options.has(name));
   const traitSockets = (recommended: readonly string[]): readonly number[] =>
-    matchingSockets(recommended).filter((index) => !reserved.has(index));
+    matchingSockets(recommended).filter((index) => servesTraits(sockets[index]!));
 
   const perk1Sockets = traitSockets(weapon.columns.perk1);
   const perk2Sockets = traitSockets(weapon.columns.perk2);
