@@ -130,8 +130,26 @@ export function evaluateRoll(
     return found;
   };
 
-  const perk1Sockets = matchingSockets(weapon.columns.perk1);
-  const perk2Sockets = matchingSockets(weapon.columns.perk2);
+  const barrelSockets = matchingSockets(weapon.columns.barrel);
+  const magSockets = matchingSockets(weapon.columns.mag);
+  const originSockets = matchingSockets(weapon.columns.origin);
+
+  // A socket only serves the trait columns if it offers a recommended perk of
+  // its own — one not doubling as a barrel, mag, or origin recommendation.
+  // Fractethyst's origin socket shared its name with a sheet perk and would
+  // otherwise hand the distinct-socket god-roll guard a second index.
+  const nonPerkNames = new Set(
+    [...weapon.columns.barrel, ...weapon.columns.mag, ...weapon.columns.origin].map(normalizeName),
+  );
+  const perkNames = [...weapon.columns.perk1, ...weapon.columns.perk2].map(normalizeName);
+  const servesTraits = (options: ReadonlySet<string>): boolean =>
+    perkNames.some((name) => options.has(name) && !nonPerkNames.has(name)) ||
+    ![...nonPerkNames].some((name) => options.has(name));
+  const traitSockets = (recommended: readonly string[]): readonly number[] =>
+    matchingSockets(recommended).filter((index) => servesTraits(sockets[index]!));
+
+  const perk1Sockets = traitSockets(weapon.columns.perk1);
+  const perk2Sockets = traitSockets(weapon.columns.perk2);
   const perk1Match = perk1Sockets.length > 0;
   const perk2Match = perk2Sockets.length > 0;
 
@@ -151,9 +169,9 @@ export function evaluateRoll(
     isGodRoll = false;
   }
 
-  const barrelMatch = matchingSockets(weapon.columns.barrel).length > 0;
-  const magMatch = matchingSockets(weapon.columns.mag).length > 0;
-  const originMatch = matchingSockets(weapon.columns.origin).length > 0;
+  const barrelMatch = barrelSockets.length > 0;
+  const magMatch = magSockets.length > 0;
+  const originMatch = originSockets.length > 0;
 
   const satisfied = (recommended: readonly string[], matched: boolean) =>
     recommended.length === 0 || matched;
