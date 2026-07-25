@@ -141,6 +141,38 @@ const PLUG_POPOVER_WIDTH = 260;
               @if (r.weapon.notes) {
                 <p class="detail-sheet-notes">{{ r.weapon.notes }}</p>
               }
+              @if (godRollColumns().length > 0) {
+                <button
+                  type="button"
+                  class="link-button detail-godroll-toggle"
+                  [attr.aria-expanded]="showGodRoll()"
+                  (click)="showGodRoll.set(!showGodRoll())"
+                >
+                  {{ showGodRoll() ? 'Hide god roll ▾' : 'Show god roll ▸' }}
+                </button>
+              }
+              @if (showGodRoll()) {
+                <dl class="detail-godroll">
+                  @for (col of godRollColumns(); track col.label) {
+                    <div class="detail-godroll-row">
+                      <dt>{{ col.label }}</dt>
+                      <dd>
+                        @for (opt of col.options; track opt.name; let last = $last) {
+                          <span class="godroll-opt" [class.godroll-have]="opt.have"
+                            >{{ opt.name
+                            }}@if (opt.have) {
+                              <span class="godroll-check">✓</span>
+                            }</span
+                          >@if (!last) {
+                            <span class="godroll-sep"> · </span>
+                          }
+                        }
+                      </dd>
+                    </div>
+                  }
+                </dl>
+                <p class="detail-godroll-hint">✓ = available on this roll.</p>
+              }
             </div>
           }
 
@@ -270,6 +302,36 @@ export class ItemDetail {
   readonly closed = output<void>();
   /** Emits the desired lock state; the page owns the API call and view update. */
   readonly lockToggled = output<boolean>();
+
+  protected readonly showGodRoll = signal(false);
+
+  /** Collapse the god-roll panel whenever a different item opens. */
+  private readonly resetGodRoll = effect(() => {
+    this.detail();
+    this.showGodRoll.set(false);
+  });
+
+  /** Aegis's recommended options per column, marked with availability on this roll. */
+  protected readonly godRollColumns = computed(() => {
+    const weapon = this.roll()?.weapon;
+    if (!weapon) return [];
+    const available = new Set(
+      (this.detail().item.socketOptionNames ?? []).flatMap((names) =>
+        names.map((name) => normalizeName(name)),
+      ),
+    );
+    const column = (label: string, names: readonly string[]) => ({
+      label,
+      options: names.map((name) => ({ name, have: available.has(normalizeName(name)) })),
+    });
+    return [
+      column('Barrel', weapon.columns.barrel),
+      column('Magazine', weapon.columns.mag),
+      column('Perk 1', weapon.columns.perk1),
+      column('Perk 2', weapon.columns.perk2),
+      column('Origin', weapon.columns.origin),
+    ].filter((col) => col.options.length > 0);
+  });
 
   protected readonly root = BUNGIE_ROOT;
   protected readonly position = signal<PopoverPosition | null>(null);
