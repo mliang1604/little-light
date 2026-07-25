@@ -53,12 +53,11 @@ const MAX_GEAR_TIER = 5;
         </span>
       }
       @if (item().crafted) {
-        <!-- The in-game "shaped" mark: a triangle with a hollow inverted core. -->
-        <svg class="tile-crafted" viewBox="0 0 12 12" aria-hidden="true">
+        <!-- The in-game shaped mark; path from DIM (MIT). -->
+        <svg class="tile-crafted" viewBox="0 0 32 32" aria-hidden="true">
           <path
             fill="currentColor"
-            fill-rule="evenodd"
-            d="M6 0.8 L11.4 10.6 H0.6 Z M6 4.6 L3.6 9.1 H8.4 Z"
+            d="m0 17.616h6.517c5.314 0 5.486 5.073 5.486 7.192l-.003 3.288h2.53v3.904h-14.53zm31.997 0h-6.517c-5.314 0-5.486 5.073-5.486 7.192l.003 3.288h-2.53v3.904h14.53zm-31.994-3.232h6.517c5.314 0 5.486-5.073 5.486-7.192l-.003-3.288h2.53v-3.904h-14.53zm31.997 0h-6.517c-5.314 0-5.486-5.073-5.486-7.192l.003-3.288h-2.53v-3.904h14.53z"
           />
         </svg>
       }
