@@ -49,6 +49,29 @@ describe('evaluateRoll', () => {
     }),
   });
 
+  it('does not let the origin socket stand in for a trait column', () => {
+    // Regression: Fractethyst read as a god roll because its origin socket
+    // shared a name with a sheet perk column, giving the "distinct sockets"
+    // guard a second index even though only one trait column really matched.
+    const collide = weapon({
+      columns: columns({
+        perk1: ['Threat Detector'],
+        perk2: ['One-Two Punch'],
+        origin: ['One-Two Punch'],
+      }),
+    });
+    const result = evaluateRoll(
+      [
+        ['Threat Detector', 'One-Two Punch'],
+        ['One-Two Punch'],
+      ],
+      collide,
+    );
+    expect(result.originMatch).toBe(true);
+    expect(result.perk1Match).toBe(true);
+    expect(result.isGodRoll).toBe(false);
+  });
+
   it('flags a god roll when both trait columns match distinct sockets', () => {
     const result = evaluateRoll(
       [

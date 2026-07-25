@@ -749,14 +749,14 @@ button[type='submit']:disabled {
   color: var(--text);
 }
 
-/* Lock toggle in the detail header, beside the close button. */
+/* Lock toggle inline with the item name, clear of the power column. */
 .detail-lock {
-  position: absolute;
-  top: 0.55rem;
-  right: 2.3rem;
-  width: 24px;
-  height: 24px;
-  padding: 4px;
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  margin-left: 0.35rem;
+  vertical-align: -3px;
   background: none;
   border: none;
   color: rgb(255 255 255 / 0.55);
