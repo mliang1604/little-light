@@ -749,6 +749,56 @@ button[type='submit']:disabled {
   color: var(--text);
 }
 
+/* Expandable Aegis god-roll panel under the sheet line. */
+.detail-godroll-toggle {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.detail-godroll {
+  margin: 0.5rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.detail-godroll-row {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.detail-godroll dt {
+  flex: 0 0 64px;
+  color: var(--text-dim);
+}
+
+.detail-godroll dd {
+  margin: 0;
+}
+
+.godroll-opt {
+  color: var(--text-dim);
+}
+
+.godroll-opt.godroll-have {
+  color: var(--text);
+}
+
+.godroll-check {
+  color: var(--accent);
+}
+
+.godroll-sep {
+  color: var(--text-dim);
+}
+
+.detail-godroll-hint {
+  margin: 0.35rem 0 0;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}
+
 /* Lock toggle inline with the item name, clear of the power column. */
 .detail-lock {
   display: inline-flex;
