@@ -1047,44 +1047,46 @@ app-item-tile.tile-busy {
   margin-top: 1.25rem;
 }
 
-.shop-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+/* Detail-style cards in a width-filling grid. */
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 0.8rem;
+  align-items: start;
 }
 
-.shop-row {
-  display: flex;
-  gap: 0.8rem;
-  align-items: flex-start;
-  padding: 0.7rem 0.9rem;
+.shop-card {
   background: linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.05)),
     rgb(13 17 24 / 0.52);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
 .shop-row-owned {
   border-color: rgb(245 220 86 / 0.35);
 }
 
+.shop-card-header {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.85rem;
+}
+
+.shop-card-header h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.shop-card-body {
+  padding: 0.55rem 0.85rem 0.75rem;
+}
+
 .shop-thumb {
   --tile: 48px;
   flex: 0 0 auto;
   cursor: default;
-}
-
-.shop-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.shop-main {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
 }
 
 .shop-name {
