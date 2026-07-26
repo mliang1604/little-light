@@ -32,9 +32,15 @@ const EMPTY_FIELDS: EntryColumnFields = { barrels: [], mags: [], col1: [], col2:
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (loading()) {
-      <p class="builder-hint">Loading possible rolls…</p>
+      <p class="builder-hint">
+        Loading possible rolls…
+        <button type="button" class="link-button" (click)="cancel.emit()">Cancel</button>
+      </p>
     } @else if (error(); as message) {
-      <p class="builder-hint">{{ message }}</p>
+      <p class="builder-hint">
+        {{ message }}
+        <button type="button" class="link-button" (click)="cancel.emit()">Cancel</button>
+      </p>
     } @else {
       @for (column of columns(); track column.socketIndex) {
         <div class="builder-column">
@@ -138,12 +144,22 @@ export class RollPicker {
     });
   }
 
+  /** Candidate list of the last completed load — reorderings reload for nothing. */
+  private loadedKey = '';
+  /** Bumped per load; awaited work from an older load abandons its writes. */
+  private generation = 0;
+
   private async load(candidates: readonly number[], defs: LoadedDefs): Promise<void> {
+    const key = [...candidates].sort((a, b) => a - b).join(',');
+    if (key === this.loadedKey && this.columns().length > 0) return;
+    const generation = ++this.generation;
     this.loading.set(true);
     this.error.set(null);
     for (const itemHash of candidates) {
       const columns = await this.tryCandidate(itemHash, defs);
+      if (generation !== this.generation) return;
       if (columns) {
+        this.loadedKey = key;
         this.columns.set(columns);
         this.applyPreselection(columns);
         this.loading.set(false);
@@ -151,6 +167,7 @@ export class RollPicker {
         return;
       }
     }
+    this.loadedKey = key;
     this.loading.set(false);
     this.error.set('This weapon has no selectable roll data.');
     this.failed.emit();
