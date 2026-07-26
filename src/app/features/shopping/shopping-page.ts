@@ -1,24 +1,15 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  signal,
-  untracked,
-} from '@angular/core';
-import { AccountService } from '../../core/account.service';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { AuthService } from '../../core/auth.service';
-import { BungieApiService } from '../../core/bungie-api.service';
 import { ManifestService } from '../../core/manifest.service';
+import { OwnershipService } from '../../core/ownership.service';
 import { RollsService } from '../../core/rolls.service';
-import { toItemView } from '../../core/inventory';
 import { evaluateRoll, normalizeName, shoppingWeapon } from '../../core/rolls';
-import { BUNGIE_ROOT, BungieApiError } from '../../core/bungie';
-import type { DestinyItemComponent, UserInfoCard } from '../../core/bungie';
-import type { ItemView } from '../../core/inventory';
-import type { ItemDefLite, ItemDefs, LoadedDefs } from '../../core/manifest.service';
+import type { OwnedIndex } from '../../core/ownership.service';
+import type { LoadedDefs } from '../../core/manifest.service';
 import type { SheetShoppingItem, SheetWeapon } from '../../core/rolls';
+import { buildPlugIndex, buildWeaponIndex } from './def-indexes';
+import { ShopCard } from './shop-card';
+import type { ShopCardView } from './shop-card';
 
 interface ShoppingRow {
   readonly item: SheetShoppingItem;
@@ -61,37 +52,6 @@ const STATUS_OPTIONS: readonly { readonly value: ShopStatus; readonly label: str
 const PRIORITY_ORDER = ['high', 'medium', 'low'];
 
 const SHOP_TIER_ORDER = ['S', 'A', 'B', 'C', 'D', 'E', 'F'];
-
-const WEAPON_BUCKETS = new Set([1498876634, 2465295065, 953998645]);
-
-type OwnedIndex = ReadonlyMap<string, readonly ItemView[]>;
-type DefIndex = ReadonlyMap<string, ItemDefLite>;
-
-/** Weapon defs by normalized name, for thumbnails (icon + rarity + watermark). */
-function buildWeaponIndex(items: ItemDefs | undefined): DefIndex {
-  const index = new Map<string, ItemDefLite>();
-  if (!items) return index;
-  for (const def of items.values()) {
-    if (!def.icon || !WEAPON_BUCKETS.has(def.bucket)) continue;
-    const key = normalizeName(def.name);
-    if (!index.has(key)) index.set(key, def);
-  }
-  return index;
-}
-
-/** Plug defs by normalized name, preferring traits/mods over other same-named items. */
-function buildPlugIndex(items: ItemDefs | undefined): DefIndex {
-  const scored = new Map<string, { def: ItemDefLite; score: number }>();
-  if (!items) return new Map();
-  for (const def of items.values()) {
-    if (!def.icon || WEAPON_BUCKETS.has(def.bucket)) continue;
-    const score = /trait|frame|mod|intrinsic/i.test(def.itemType) ? 2 : 1;
-    const key = normalizeName(def.name);
-    const existing = scored.get(key);
-    if (!existing || score > existing.score) scored.set(key, { def, score });
-  }
-  return new Map([...scored].map(([key, value]) => [key, value.def]));
-}
 
 function rowStatus(row: ShoppingRow): ShopStatus {
   return row.satisfied ? 'satisfied' : row.owned ? 'owned' : 'unowned';
@@ -147,6 +107,7 @@ interface ChipView {
 
 @Component({
   selector: 'app-shopping-page',
+  imports: [ShopCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:click)': 'openChip.set(null)' },
   template: `
@@ -165,7 +126,7 @@ interface ChipView {
     @if (manifest.state().kind === 'downloading') {
       <p class="lede">Downloading the item database — one-time per game update…</p>
     }
-    @if (error(); as message) {
+    @if (ownership.error(); as message) {
       <p class="error" role="alert">{{ message }}</p>
     }
 
@@ -218,103 +179,11 @@ interface ChipView {
         </h3>
         <div class="shop-grid">
           @for (row of group.rows; track row.item.name + row.item.role) {
-            <article class="shop-card" [class.shop-row-owned]="row.owned">
-              <header
-                [class]="
-                  'detail-header shop-card-header tier-h-' + (weaponDef(row.item.name)?.tier ?? 0)
-                "
-              >
-                <span [class]="'tile shop-thumb tier-' + (weaponDef(row.item.name)?.tier ?? 0)">
-                  @if (weaponDef(row.item.name); as def) {
-                    @if (def.icon; as icon) {
-                      <img
-                        class="tile-icon"
-                        [src]="root + icon"
-                        [alt]="row.item.name"
-                        loading="lazy"
-                      />
-                    }
-                    @if (def.watermark; as watermark) {
-                      <img class="tile-watermark" [src]="root + watermark" alt="" loading="lazy" />
-                    }
-                  }
-                </span>
-                <div class="detail-title">
-                  <h2 class="shop-name">
-                    {{ row.item.name }}
-                    @if (row.satisfied) {
-                      <span class="shop-star" title="You already own a roll with the wanted perks"
-                        >★</span
-                      >
-                    } @else if (row.owned) {
-                      <span class="shop-check" title="Owned">✔</span>
-                    }
-                  </h2>
-                  <p>{{ row.item.role }}</p>
-                </div>
-              </header>
-              <div class="shop-card-body">
-                <div class="shop-source">{{ row.item.source }}</div>
-                @if (row.sheet; as sheet) {
-                  <div class="shop-analysis">
-                    @if (sheet.tier; as tier) {
-                      <strong [class]="'sheet-tier-' + tier">{{ tier }}-tier</strong>
-                    }
-                    @if (sheet.rank) {
-                      <span class="shop-rank">#{{ sheet.rank }}</span>
-                    }
-                    @if (sheet.notes; as notes) {
-                      <span class="shop-notes">{{ notes }}</span>
-                    }
-                  </div>
-                }
-                @if (row.item.col1.length > 0) {
-                  <div class="shop-col">
-                    <em>Col 1</em>
-                    @for (perk of row.item.col1; track perk) {
-                      <span class="shop-perk" [title]="perk">
-                        @if (plugDef(perk)?.icon; as icon) {
-                          <img [src]="root + icon" alt="" loading="lazy" />
-                        }
-                        {{ perk }}
-                      </span>
-                    }
-                  </div>
-                }
-                @if (row.item.col2.length > 0) {
-                  <div class="shop-col">
-                    <em>Col 2</em>
-                    @for (perk of row.item.col2; track perk) {
-                      <span class="shop-perk" [title]="perk">
-                        @if (plugDef(perk)?.icon; as icon) {
-                          <img [src]="root + icon" alt="" loading="lazy" />
-                        }
-                        {{ perk }}
-                      </span>
-                    }
-                  </div>
-                }
-                @if (row.item.alternatives.length > 0) {
-                  <div class="shop-alts">
-                    <em>Alternatives</em>
-                    @for (alt of row.item.alternatives; track alt) {
-                      <span
-                        class="shop-alt"
-                        [class.shop-alt-owned]="row.ownedAlternatives.includes(alt)"
-                        [title]="alt"
-                      >
-                        @if (weaponDef(alt)?.icon; as icon) {
-                          <img class="shop-alt-icon" [src]="root + icon" alt="" loading="lazy" />
-                        }
-                        {{ alt }}@if (row.ownedAlternatives.includes(alt)) {
-                          <span> ✔</span>
-                        }
-                      </span>
-                    }
-                  </div>
-                }
-              </div>
-            </article>
+            <app-shop-card
+              [view]="toCardView(row)"
+              [weaponIndex]="weaponIndex()"
+              [plugIndex]="plugIndex()"
+            />
           }
         </div>
       </section>
@@ -331,27 +200,22 @@ interface ChipView {
 })
 export class ShoppingPage {
   protected readonly auth = inject(AuthService);
-  protected readonly account = inject(AccountService);
   protected readonly manifest = inject(ManifestService);
   protected readonly rolls = inject(RollsService);
-  private readonly api = inject(BungieApiService);
+  protected readonly ownership = inject(OwnershipService);
 
-  protected readonly root = BUNGIE_ROOT;
-  protected readonly error = signal<string | null>(null);
   protected readonly filters = signal<ShopFilterState>(EMPTY_SHOP_FILTERS);
   protected readonly openChip = signal<string | null>(null);
   private readonly defs = signal<LoadedDefs | null>(null);
-  private readonly ownedIndex = signal<OwnedIndex | null>(null);
-  private loadedId: string | null = null;
 
-  private readonly weaponIndex = computed(() => buildWeaponIndex(this.defs()?.items));
-  private readonly plugIndex = computed(() => buildPlugIndex(this.defs()?.items));
+  protected readonly weaponIndex = computed(() => buildWeaponIndex(this.defs()?.items));
+  protected readonly plugIndex = computed(() => buildPlugIndex(this.defs()?.items));
 
   protected readonly groups = computed<readonly ShoppingGroup[]>(() => {
     this.rolls.state();
     const list = this.rolls.analysis?.shoppingList ?? [];
     if (list.length === 0) return [];
-    const owned = this.ownedIndex();
+    const owned = this.ownership.ownedIndex();
     const rows = list.map((item) => this.toRow(item, owned));
     const byPriority = new Map<string, ShoppingRow[]>();
     for (const row of rows) {
@@ -408,26 +272,25 @@ export class ShoppingPage {
       .catch(() => {
         // The list still renders as text without definitions.
       });
-    effect(() => {
-      if (!this.auth.isSignedIn()) {
-        this.ownedIndex.set(null);
-        this.loadedId = null;
-        return;
-      }
-      const membership = this.account.selected();
-      if (!membership) return;
-      if (membership.membershipId === this.loadedId) return;
-      this.loadedId = membership.membershipId;
-      untracked(() => void this.loadOwnership(membership));
-    });
   }
 
-  protected weaponDef(name: string): ItemDefLite | undefined {
-    return this.weaponIndex().get(normalizeName(name));
-  }
-
-  protected plugDef(name: string): ItemDefLite | undefined {
-    return this.plugIndex().get(normalizeName(name));
+  protected toCardView(row: ShoppingRow): ShopCardView {
+    return {
+      name: row.item.name,
+      subtitle: row.item.role,
+      source: row.item.source,
+      owned: row.owned,
+      satisfied: row.satisfied,
+      tier: row.sheet?.tier,
+      rank: row.sheet?.rank,
+      notes: row.sheet?.notes,
+      columns: [
+        { label: 'Col 1', perks: row.item.col1 },
+        { label: 'Col 2', perks: row.item.col2 },
+      ],
+      alternatives: row.item.alternatives,
+      ownedAlternatives: row.ownedAlternatives,
+    };
   }
 
   protected chips(): readonly ChipView[] {
@@ -517,42 +380,4 @@ export class ShoppingPage {
     };
   }
 
-  private async loadOwnership(membership: UserInfoCard): Promise<void> {
-    this.error.set(null);
-    try {
-      const [defs, profile] = await Promise.all([
-        this.manifest.load(),
-        this.api.getFullProfile(membership.membershipType, membership.membershipId),
-      ]);
-      this.defs.set(defs);
-      const context = {
-        sockets: profile.itemComponents.sockets?.data,
-        reusable: profile.itemComponents.reusablePlugs?.data,
-      };
-      const instances = profile.itemComponents.instances.data ?? {};
-      const index = new Map<string, ItemView[]>();
-      const add = (item: DestinyItemComponent) => {
-        const view = toItemView(item, defs.items, instances, context);
-        const key = normalizeName(view.name);
-        const list = index.get(key) ?? [];
-        list.push(view);
-        index.set(key, list);
-      };
-      for (const item of profile.profileInventory.data?.items ?? []) add(item);
-      for (const list of Object.values(profile.characterInventories.data ?? {})) {
-        for (const item of list.items) add(item);
-      }
-      for (const list of Object.values(profile.characterEquipment.data ?? {})) {
-        for (const item of list.items) add(item);
-      }
-      this.ownedIndex.set(index);
-    } catch (err) {
-      if (err instanceof BungieApiError && err.status === 401) {
-        this.auth.signOut();
-        this.error.set('Your Bungie.net session expired — please sign in again.');
-      } else {
-        this.error.set(err instanceof Error ? err.message : 'Failed to check your inventory.');
-      }
-    }
-  }
 }

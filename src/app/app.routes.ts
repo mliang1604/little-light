@@ -18,6 +18,11 @@ export const routes: Routes = [
     title: 'Little Light — Shopping List',
   },
   {
+    path: 'my-list',
+    loadComponent: () => import('./features/my-list/my-list-page').then((m) => m.MyListPage),
+    title: 'Little Light — My List',
+  },
+  {
     path: 'me',
     loadComponent: () => import('./features/me/me-page').then((m) => m.MePage),
     title: 'Little Light — Your Guardian',
