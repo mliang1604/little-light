@@ -1,4 +1,9 @@
-import { buildPlugIndex, buildWeaponIndex, searchWeapons } from './def-indexes';
+import {
+  buildPlugIndex,
+  buildWeaponIndex,
+  searchWeapons,
+  weaponHashCandidates,
+} from './def-indexes';
 import type { ItemDefLite } from '../../core/manifest.service';
 
 const KINETIC = 1498876634;
@@ -36,6 +41,19 @@ describe('buildPlugIndex', () => {
       ]),
     );
     expect(index.get('frenzy')!.itemType).toBe('Trait');
+  });
+});
+
+describe('weaponHashCandidates', () => {
+  it('lists same-named weapon hashes with the preferred hash first', () => {
+    const items = defs([
+      [1, def('Fatebringer')],
+      [2, def('Fatebringer', { tier: 4 })],
+      [3, def('Fatebringer', { icon: undefined })],
+      [4, def('Midnight Coup')],
+    ]);
+    expect(weaponHashCandidates(items, 'Fatebringer', 2)).toEqual([2, 1, 3]);
+    expect(weaponHashCandidates(items, 'Fatebringer')).toEqual([1, 2, 3]);
   });
 });
 
