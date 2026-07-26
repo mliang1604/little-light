@@ -37,6 +37,26 @@ export interface WeaponMatch {
 }
 
 /**
+ * Every definition hash sharing a weapon's name, preferred hash first.
+ * Destiny ships display-only duplicates (collections, vendor screens) with no
+ * socket data — callers try candidates in order until one has a roll pool.
+ */
+export function weaponHashCandidates(
+  items: ItemDefs | undefined,
+  name: string,
+  preferred?: number,
+): readonly number[] {
+  if (!items) return preferred ? [preferred] : [];
+  const key = normalizeName(name);
+  const candidates: number[] = [];
+  for (const [hash, def] of items) {
+    if (!WEAPON_BUCKETS.has(def.bucket) || hash === preferred) continue;
+    if (normalizeName(def.name) === key) candidates.push(hash);
+  }
+  return preferred ? [preferred, ...candidates] : candidates;
+}
+
+/**
  * Weapons whose normalized name matches the query, prefix matches first,
  * one result per name (same first-wins tie-break as buildWeaponIndex).
  */

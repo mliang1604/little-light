@@ -16,7 +16,12 @@ import { evaluateRoll, normalizeName } from '../../core/rolls';
 import { BUNGIE_ROOT } from '../../core/bungie';
 import type { CustomEntryDraft, CustomListEntry, CustomPriority } from '../../core/custom-list';
 import type { LoadedDefs } from '../../core/manifest.service';
-import { buildPlugIndex, buildWeaponIndex, searchWeapons } from '../shopping/def-indexes';
+import {
+  buildPlugIndex,
+  buildWeaponIndex,
+  searchWeapons,
+  weaponHashCandidates,
+} from '../shopping/def-indexes';
 import { ShopCard } from '../shopping/shop-card';
 import type { ShopCardView } from '../shopping/shop-card';
 import { RollPicker } from './roll-picker';
@@ -204,16 +209,22 @@ const DRAFT_COLUMNS: readonly { readonly key: DraftColumn; readonly label: strin
             </label>
           </div>
 
-          @if (draft.itemHash && !pickerFailed() && defs(); as loadedDefs) {
+          @if (!pickerFailed() && pickerCandidates().length > 0 && defs(); as loadedDefs) {
             <app-roll-picker
-              [itemHash]="draft.itemHash"
+              [candidates]="pickerCandidates()"
               [defs]="loadedDefs"
               [preselected]="draftFields(draft)"
               (save)="onPickerSave($event)"
               (cancel)="builder.set(null)"
+              (resolved)="onPickerResolved($event)"
               (failed)="pickerFailed.set(true)"
             />
           } @else {
+            @if (pickerFailed()) {
+              <p class="builder-hint">
+                No selectable roll pool exists for this weapon — add perk names by hand.
+              </p>
+            }
             @for (column of draftColumns; track column.key) {
               <div class="builder-column">
                 <em>{{ column.label }}</em>
@@ -353,6 +364,13 @@ export class MyListPage {
     return name ? this.weaponIndex().get(normalizeName(name)) : undefined;
   });
 
+  /** All same-named definition hashes, preferred pick first, for the picker. */
+  protected readonly pickerCandidates = computed<readonly number[]>(() => {
+    const draft = this.builder();
+    if (!draft?.name) return [];
+    return weaponHashCandidates(this.defs()?.items, draft.name, draft.itemHash);
+  });
+
   /** Trait and origin names for the datalist autocomplete. */
   protected readonly perkNameOptions = computed(() => {
     const names: string[] = [];
@@ -467,6 +485,11 @@ export class MyListPage {
       col2: draft.col2,
       origins: draft.origins,
     };
+  }
+
+  /** Remember which same-named definition actually carried the roll pool. */
+  protected onPickerResolved(hash: number): void {
+    this.builder.update((draft) => (draft ? { ...draft, itemHash: hash } : draft));
   }
 
   protected onPickerSave(fields: EntryColumnFields): void {

@@ -67,14 +67,17 @@ const EMPTY_FIELDS: EntryColumnFields = { barrels: [], mags: [], col1: [], col2:
   `,
 })
 export class RollPicker {
-  readonly itemHash = input.required<number>();
+  /** Definition hashes to try in order — display-only duplicates have no pool. */
+  readonly candidates = input.required<readonly number[]>();
   readonly defs = input.required<LoadedDefs>();
   /** Saved names to preselect when editing an existing entry. */
   readonly preselected = input<EntryColumnFields>(EMPTY_FIELDS);
 
   readonly save = output<EntryColumnFields>();
   readonly cancel = output<void>();
-  /** The pool could not be loaded — the page falls back to typed names. */
+  /** The definition hash whose pool actually loaded. */
+  readonly resolved = output<number>();
+  /** No candidate had a pool — the page falls back to typed names. */
   readonly failed = output<void>();
 
   private readonly api = inject(BungieApiService);
@@ -102,9 +105,9 @@ export class RollPicker {
 
   constructor() {
     effect(() => {
-      const hash = this.itemHash();
+      const hashes = this.candidates();
       const defs = this.defs();
-      untracked(() => void this.load(hash, defs));
+      untracked(() => void this.load(hashes, defs));
     });
   }
 
@@ -135,9 +138,29 @@ export class RollPicker {
     });
   }
 
-  private async load(itemHash: number, defs: LoadedDefs): Promise<void> {
+  private async load(candidates: readonly number[], defs: LoadedDefs): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
+    for (const itemHash of candidates) {
+      const columns = await this.tryCandidate(itemHash, defs);
+      if (columns) {
+        this.columns.set(columns);
+        this.applyPreselection(columns);
+        this.loading.set(false);
+        this.resolved.emit(itemHash);
+        return;
+      }
+    }
+    this.loading.set(false);
+    this.error.set('This weapon has no selectable roll data.');
+    this.failed.emit();
+  }
+
+  /** One definition's columns, or null when it has no pool or the fetch fails. */
+  private async tryCandidate(
+    itemHash: number,
+    defs: LoadedDefs,
+  ): Promise<readonly RollColumn[] | null> {
     try {
       const extras = await this.api.getItemExtras(itemHash);
       const indexes = perkSocketIndexes(extras.socketCategories, defs.socketCategoryNames);
@@ -153,18 +176,9 @@ export class RollPicker {
         plugSets,
         defs.items,
       );
-      if (columns.length === 0) {
-        this.error.set('This weapon has no selectable roll data.');
-        this.failed.emit();
-        return;
-      }
-      this.columns.set(columns);
-      this.applyPreselection(columns);
+      return columns.length > 0 ? columns : null;
     } catch {
-      this.error.set('Could not load the roll data.');
-      this.failed.emit();
-    } finally {
-      this.loading.set(false);
+      return null;
     }
   }
 
