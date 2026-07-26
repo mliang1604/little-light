@@ -68,9 +68,10 @@ code {
   min-height: 100vh;
 }
 
-/* The inventory is a workspace page — let it use the whole viewport;
-   the vault grid auto-fills whatever width is available. */
-.shell:has(app-inventory-page) {
+/* The inventory and shopping list are workspace pages — let them use the
+   whole viewport; their grids auto-fill whatever width is available. */
+.shell:has(app-inventory-page),
+.shell:has(app-shopping-page) {
   max-width: none;
 }
 
@@ -1067,7 +1068,8 @@ app-item-tile.tile-busy {
   border-color: rgb(245 220 86 / 0.35);
 }
 
-.shop-card-header {
+/* Compound selector so these outrank .detail-header regardless of order. */
+.detail-header.shop-card-header {
   justify-content: flex-start;
   align-items: center;
   gap: 0.7rem;
