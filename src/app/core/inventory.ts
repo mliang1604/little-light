@@ -258,7 +258,7 @@ const STAT_ORDER_INDEX = new Map(STAT_ORDER.map((hash, index) => [hash, index]))
 const NO_BAR_STATS = new Set([4284893193, 3871231066, 2715839340]);
 
 /** Socket categories whose sockets render as perk columns rather than mods. */
-const PERK_CATEGORY_PATTERN = /perk|trait|intrinsic/i;
+export const PERK_CATEGORY_PATTERN = /perk|trait|intrinsic/i;
 
 export function buildItemDetail(
   item: ItemView,
@@ -338,7 +338,7 @@ function plugView(defs: ItemDefs, hash: number): ItemPlugView {
 }
 
 /** Kill/Crucible trackers are cosmetic counters, not gear choices — hide them everywhere. */
-function isTrackerPlug(def: ItemDefLite | undefined): boolean {
+export function isTrackerPlug(def: ItemDefLite | undefined): boolean {
   return !!def && /tracker/i.test(`${def.name} ${def.itemType}`);
 }
 

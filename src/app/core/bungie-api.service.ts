@@ -11,6 +11,7 @@ import type {
   SocketCategoryInfo,
   UserInfoCard,
 } from './bungie';
+import type { PlugSetMember, SocketEntryLite } from './plug-sets';
 
 /** DestinyComponentType values: 100 = Profiles, 200 = Characters. */
 const PROFILE_COMPONENTS = '100,200';
@@ -37,7 +38,19 @@ interface RawFullItemDef {
   readonly perks?: readonly { readonly perkHash: number }[];
   readonly sockets?: {
     readonly socketCategories?: readonly SocketCategoryInfo[];
+    readonly socketEntries?: readonly {
+      readonly singleInitialItemHash?: number;
+      readonly reusablePlugSetHash?: number;
+      readonly randomizedPlugSetHash?: number;
+    }[];
   };
+}
+
+interface RawPlugSetDef {
+  readonly reusablePlugItems?: readonly {
+    readonly plugItemHash: number;
+    readonly currentlyCanRoll?: boolean;
+  }[];
 }
 
 interface RawSandboxPerkDef {
@@ -51,6 +64,8 @@ export interface ItemDefExtras {
   /** Sandbox perks carry the real effect text for catalysts, mods, and traits. */
   readonly perkHashes: readonly number[];
   readonly socketCategories: readonly SocketCategoryInfo[];
+  /** Per-socket plug-set references — the possible-roll pool of the weapon. */
+  readonly socketEntries: readonly SocketEntryLite[];
 }
 
 interface RawManifestResponse {
@@ -63,6 +78,7 @@ export class BungieApiService {
   private readonly http = inject(HttpClient);
   private readonly itemExtrasCache = new Map<number, Promise<ItemDefExtras>>();
   private readonly sandboxPerkCache = new Map<number, Promise<string>>();
+  private readonly plugSetCache = new Map<number, Promise<readonly PlugSetMember[]>>();
 
   async searchPlayer(bungieName: string): Promise<UserInfoCard | null> {
     const parsed = parseBungieName(bungieName);
@@ -184,12 +200,36 @@ export class BungieApiService {
           description: def.displayProperties?.description ?? '',
           perkHashes: (def.perks ?? []).map((perk) => perk.perkHash),
           socketCategories: def.sockets?.socketCategories ?? [],
+          socketEntries: def.sockets?.socketEntries ?? [],
         }))
         .catch((err: unknown) => {
           this.itemExtrasCache.delete(itemHash);
           throw err;
         });
       this.itemExtrasCache.set(itemHash, cached);
+    }
+    return cached;
+  }
+
+  /** A plug set's candidate plugs — the options a socket can roll. Cached per hash. */
+  getPlugSet(plugSetHash: number): Promise<readonly PlugSetMember[]> {
+    let cached = this.plugSetCache.get(plugSetHash);
+    if (!cached) {
+      cached = this.request<RawPlugSetDef>(
+        'GET',
+        `/Destiny2/Manifest/DestinyPlugSetDefinition/${plugSetHash}/`,
+      )
+        .then((def) =>
+          (def.reusablePlugItems ?? []).map((item) => ({
+            plugItemHash: item.plugItemHash,
+            canRoll: item.currentlyCanRoll !== false,
+          })),
+        )
+        .catch((err: unknown) => {
+          this.plugSetCache.delete(plugSetHash);
+          throw err;
+        });
+      this.plugSetCache.set(plugSetHash, cached);
     }
     return cached;
   }
