@@ -68,10 +68,11 @@ code {
   min-height: 100vh;
 }
 
-/* The inventory and shopping list are workspace pages — let them use the
-   whole viewport; their grids auto-fill whatever width is available. */
+/* The inventory, shopping, and My List pages are workspace pages — let them
+   use the whole viewport; their grids auto-fill whatever width is available. */
 .shell:has(app-inventory-page),
-.shell:has(app-shopping-page) {
+.shell:has(app-shopping-page),
+.shell:has(app-my-list-page) {
   max-width: none;
 }
 
@@ -1048,6 +1049,170 @@ app-item-tile.tile-busy {
   margin-top: 1.25rem;
 }
 
+/* My List builder */
+
+.shop-builder {
+  margin-top: 1rem;
+  padding: 0.9rem 1.1rem;
+  background: rgb(255 255 255 / 0.03);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+}
+
+.builder-search {
+  width: min(420px, 100%);
+}
+
+.builder-matches {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 480px;
+}
+
+.builder-match {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.5rem;
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.builder-match:hover {
+  border-color: var(--accent);
+}
+
+.builder-match .shop-thumb {
+  --tile: 36px;
+}
+
+.builder-match-name {
+  font-weight: 600;
+}
+
+.builder-match-type {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+.builder-hint {
+  margin: 0.5rem 0 0;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.builder-weapon {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.builder-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.builder-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+}
+
+.builder-fields input,
+.builder-fields select,
+.builder-perk-input {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.88rem;
+  padding: 0.3rem 0.5rem;
+}
+
+.builder-column {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.45rem;
+}
+
+.builder-column em {
+  color: var(--text-dim);
+  font-style: normal;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  min-width: 72px;
+}
+
+.builder-chip {
+  padding-right: 0.2rem;
+}
+
+.builder-chip-remove {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0 0.25rem;
+}
+
+.builder-chip-remove:hover {
+  color: var(--danger);
+}
+
+.builder-perk-input {
+  width: 180px;
+}
+
+.builder-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.builder-save {
+  padding: 0.4rem 1rem;
+  border: 1px solid rgb(245 220 86 / 0.4);
+  border-radius: var(--radius-sm);
+  background: rgb(245 220 86 / 0.12);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.builder-save:hover {
+  background: rgb(245 220 86 / 0.2);
+}
+
+.builder-import-input {
+  display: none;
+}
+
+.shop-card-actions {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+}
+
 /* Detail-style cards in a width-filling grid. */
 .shop-grid {
   display: grid;
@@ -1057,6 +1222,7 @@ app-item-tile.tile-busy {
 }
 
 .shop-card {
+  display: block;
   background: linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.05)),
     rgb(13 17 24 / 0.52);
   border: 1px solid var(--glass-border);
