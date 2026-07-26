@@ -72,7 +72,7 @@ The **My List** page can back the custom shopping list up to a hidden per-app fi
 
 1. [console.cloud.google.com](https://console.cloud.google.com) → create a project (e.g. `little-light`).
 2. **APIs & Services → Library** → enable **Google Drive API**.
-3. **APIs & Services → OAuth consent screen** → External → app name + support email → add the scope `…/auth/drive.appdata` → **Publish** the app (this non-restricted scope needs no verification review; publishing drops the "unverified app" interstitial).
+3. **APIs & Services → OAuth consent screen** → External → app name + support email → add the scope — paste the full URI `https://www.googleapis.com/auth/drive.appdata` into "Manually add scopes" (the console's `…/auth/…` shorthand is display-only and rejected if pasted) → **Publish** the app (this non-restricted scope needs no verification review; publishing drops the "unverified app" interstitial).
 4. **Credentials → Create credentials → OAuth client ID → Web application** → Authorized JavaScript origins: `https://little-light.net`, `https://www.little-light.net`, and `https://localhost:4200`. Leave **redirect URIs empty** — the GIS token popup flow doesn't use one.
 5. Copy the client ID into the repo secret **`GOOGLE_CLIENT_ID`** (Settings → Secrets and variables → Actions) and into `googleClientId` in your local `src/environments/environment.development.ts`.
 
