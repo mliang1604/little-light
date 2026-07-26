@@ -24,10 +24,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Inject Bungie credentials from secrets
+      - name: Inject credentials from secrets
         env:
           BUNGIE_API_KEY: ${{ secrets.BUNGIE_API_KEY }}
           BUNGIE_CLIENT_ID: ${{ secrets.BUNGIE_CLIENT_ID }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
         run: node scripts/write-prod-env.mjs
       - run: npm run build -- --base-href /
       - name: Add SPA fallback for client-side routes

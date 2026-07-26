@@ -1206,6 +1206,30 @@ app-item-tile.tile-busy {
   display: none;
 }
 
+/* Google Drive sync panel */
+
+.drive-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.9rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  background: rgb(255 255 255 / 0.03);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+}
+
+.drive-status {
+  color: var(--text-dim);
+}
+
+.drive-error {
+  color: var(--danger);
+  flex-basis: 100%;
+}
+
 /* Roll-picker chips: shop-perk pills as toggle buttons. */
 .picker-chip {
   color: var(--text-dim);

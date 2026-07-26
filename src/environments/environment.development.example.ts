@@ -4,4 +4,6 @@
 export const environment = {
   bungieApiKey: '',
   bungieClientId: '',
+  /** Google OAuth web client id — empty hides Drive sync entirely. */
+  googleClientId: '',
 };
