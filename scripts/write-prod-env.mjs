@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const apiKey = process.env.BUNGIE_API_KEY;
 const clientId = process.env.BUNGIE_CLIENT_ID;
+// Optional: Drive sync stays hidden when the secret is absent.
+const googleClientId = process.env.GOOGLE_CLIENT_ID ?? '';
 if (!apiKey || !clientId) {
   console.error('BUNGIE_API_KEY and BUNGIE_CLIENT_ID must be set (repository secrets).');
   process.exit(1);
@@ -24,6 +26,7 @@ writeFileSync(
 export const environment = {
   bungieApiKey: '${apiKey}',
   bungieClientId: '${clientId}',
+  googleClientId: '${googleClientId}',
 };
 `,
 );

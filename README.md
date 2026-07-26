@@ -66,6 +66,18 @@ npm run sheet:convert -- "path/to/Destiny 2_ Endgame Analysis.xlsx"
 
 (The path defaults to `C:\Users\mlian\Downloads\Destiny 2_ Endgame Analysis.xlsx`.) Check the printed per-tab counts, then commit the regenerated JSON through a PR. The converter reads the 20 live weapon tabs plus the Shopping List, maps columns by their header names, and splits newline-separated option cells.
 
+## Google Drive sync (optional)
+
+The **My List** page can back the custom shopping list up to a hidden per-app file in the user's Google Drive (`drive.appdata` scope — the app sees only its own file, never the rest of Drive). The feature is entirely hidden until a Google OAuth client id is configured. One-time setup:
+
+1. [console.cloud.google.com](https://console.cloud.google.com) → create a project (e.g. `little-light`).
+2. **APIs & Services → Library** → enable **Google Drive API**.
+3. **APIs & Services → OAuth consent screen** → External → app name + support email → add the scope `…/auth/drive.appdata` → **Publish** the app (this non-restricted scope needs no verification review; publishing drops the "unverified app" interstitial).
+4. **Credentials → Create credentials → OAuth client ID → Web application** → Authorized JavaScript origins: `https://little-light.net`, `https://www.little-light.net`, and `https://localhost:4200`. Leave **redirect URIs empty** — the GIS token popup flow doesn't use one.
+5. Copy the client ID into the repo secret **`GOOGLE_CLIENT_ID`** (Settings → Secrets and variables → Actions) and into `googleClientId` in your local `src/environments/environment.development.ts`.
+
+Tokens last about an hour and live only in memory; the page re-prompts on demand rather than storing anything Google-related. Sync is document-level last-write-wins on the list's `updatedAt`.
+
 ## Deployment
 
 Every push to `main` deploys to GitHub Pages via [.github/workflows/deploy.yml](.github/workflows/deploy.yml): it copies `index.html` to `404.html` as an SPA fallback (which also keeps the `/auth/callback` route working on Pages) and publishes `dist/little-light/browser` to the custom domain **little-light.net** (A records at the apex → GitHub Pages IPs, `www` CNAME → `mliang1604.github.io`).

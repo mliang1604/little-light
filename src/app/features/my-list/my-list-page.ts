@@ -1,6 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { AuthService } from '../../core/auth.service';
 import { CustomListService } from '../../core/custom-list.service';
+import { GoogleDriveService } from '../../core/google-drive.service';
 import { ManifestService } from '../../core/manifest.service';
 import { OwnershipService } from '../../core/ownership.service';
 import { customEntryWeapon, migrateCustomList, CUSTOM_PRIORITIES } from '../../core/custom-list';
@@ -65,6 +73,41 @@ const DRAFT_COLUMNS: readonly { readonly key: DraftColumn; readonly label: strin
         mag too).
       }
     </p>
+
+    @if (drive.isConfigured) {
+      <div class="drive-panel">
+        @switch (drive.status()) {
+          @case ('on') {
+            <span class="drive-status">Drive sync on{{ lastSynced() }}</span>
+            <button type="button" class="link-button" (click)="drive.syncNow()">Sync now</button>
+            <button type="button" class="link-button" (click)="drive.disconnect()">
+              Disconnect
+            </button>
+          }
+          @case ('connecting') {
+            <span class="drive-status">Connecting to Google Drive…</span>
+          }
+          @default {
+            <span class="drive-status">
+              {{
+                drive.wasConnected()
+                  ? 'Drive sync is set up — reconnect to resume.'
+                  : 'Optional: back this list up to your Google Drive.'
+              }}
+            </span>
+            <button type="button" class="link-button" (click)="drive.connect()">
+              {{ drive.wasConnected() ? 'Reconnect' : 'Connect Google Drive' }}
+            </button>
+            @if (drive.status() === 'error') {
+              <button type="button" class="link-button" (click)="drive.syncNow()">Sync now</button>
+            }
+          }
+        }
+        @if (drive.error(); as message) {
+          <span class="drive-error">{{ message }}</span>
+        }
+      </div>
+    }
 
     @if (custom.error(); as message) {
       <p class="error" role="alert">
@@ -285,6 +328,7 @@ export class MyListPage {
   protected readonly manifest = inject(ManifestService);
   protected readonly custom = inject(CustomListService);
   protected readonly ownership = inject(OwnershipService);
+  protected readonly drive = inject(GoogleDriveService);
 
   protected readonly root = BUNGIE_ROOT;
   protected readonly priorities = CUSTOM_PRIORITIES;
@@ -384,8 +428,20 @@ export class MyListPage {
     this.filteredGroups().reduce((count, group) => count + group.rows.length, 0),
   );
 
+  protected readonly lastSynced = computed(() => {
+    const at = this.drive.lastSyncedAt();
+    return at
+      ? ` · last synced ${at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+      : '';
+  });
+
   constructor() {
     void this.custom.load();
+    // Push list mutations to Drive (debounced) while connected.
+    effect(() => {
+      this.custom.entries();
+      this.drive.scheduleSync();
+    });
     void this.manifest
       .load()
       .then((defs) => this.defs.set(defs))
