@@ -1206,6 +1206,15 @@ app-item-tile.tile-busy {
   display: none;
 }
 
+/* Inline text actions inside panels and cards read as links, not labels. */
+.shop-builder .link-button,
+.shop-card-actions .link-button,
+.kondo-panel .link-button,
+.drive-panel .link-button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Google Drive sync panel */
 
 .drive-panel {

@@ -487,9 +487,13 @@ export class MyListPage {
     };
   }
 
-  /** Remember which same-named definition actually carried the roll pool. */
+  /** Remember which same-named definition actually carried the roll pool.
+   *  Returns the same draft when nothing changes — a fresh object here would
+   *  re-trigger the picker's candidates input and loop it forever. */
   protected onPickerResolved(hash: number): void {
-    this.builder.update((draft) => (draft ? { ...draft, itemHash: hash } : draft));
+    this.builder.update((draft) =>
+      draft && draft.itemHash !== hash ? { ...draft, itemHash: hash } : draft,
+    );
   }
 
   protected onPickerSave(fields: EntryColumnFields): void {
