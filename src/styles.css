@@ -1206,6 +1206,28 @@ app-item-tile.tile-busy {
   display: none;
 }
 
+/* Roll-picker chips: shop-perk pills as toggle buttons. */
+.picker-chip {
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.picker-chip:hover {
+  border-color: rgb(245 220 86 / 0.5);
+}
+
+.picker-on {
+  color: var(--text);
+  border-color: var(--accent);
+  background: rgb(245 220 86 / 0.14);
+}
+
+.picker-noroll {
+  opacity: 0.45;
+}
+
 .shop-card-actions {
   margin-left: auto;
   display: inline-flex;

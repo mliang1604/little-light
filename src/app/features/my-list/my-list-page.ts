@@ -11,6 +11,8 @@ import type { LoadedDefs } from '../../core/manifest.service';
 import { buildPlugIndex, buildWeaponIndex, searchWeapons } from '../shopping/def-indexes';
 import { ShopCard } from '../shopping/shop-card';
 import type { ShopCardView } from '../shopping/shop-card';
+import { RollPicker } from './roll-picker';
+import type { EntryColumnFields } from '../../core/plug-sets';
 
 interface MyListRow {
   readonly entry: CustomListEntry;
@@ -50,7 +52,7 @@ const DRAFT_COLUMNS: readonly { readonly key: DraftColumn; readonly label: strin
 
 @Component({
   selector: 'app-my-list-page',
-  imports: [ShopCard],
+  imports: [ShopCard, RollPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 class="shop-title">My List</h2>
@@ -159,43 +161,54 @@ const DRAFT_COLUMNS: readonly { readonly key: DraftColumn; readonly label: strin
             </label>
           </div>
 
-          @for (column of draftColumns; track column.key) {
-            <div class="builder-column">
-              <em>{{ column.label }}</em>
-              @for (perk of draft[column.key]; track perk) {
-                <span class="shop-perk builder-chip">
-                  {{ perk }}
-                  <button
-                    type="button"
-                    class="builder-chip-remove"
-                    [attr.aria-label]="'Remove ' + perk"
-                    (click)="removePerk(column.key, perk)"
-                  >
-                    ×
-                  </button>
-                </span>
+          @if (draft.itemHash && !pickerFailed() && defs(); as loadedDefs) {
+            <app-roll-picker
+              [itemHash]="draft.itemHash"
+              [defs]="loadedDefs"
+              [preselected]="draftFields(draft)"
+              (save)="onPickerSave($event)"
+              (cancel)="builder.set(null)"
+              (failed)="pickerFailed.set(true)"
+            />
+          } @else {
+            @for (column of draftColumns; track column.key) {
+              <div class="builder-column">
+                <em>{{ column.label }}</em>
+                @for (perk of draft[column.key]; track perk) {
+                  <span class="shop-perk builder-chip">
+                    {{ perk }}
+                    <button
+                      type="button"
+                      class="builder-chip-remove"
+                      [attr.aria-label]="'Remove ' + perk"
+                      (click)="removePerk(column.key, perk)"
+                    >
+                      ×
+                    </button>
+                  </span>
+                }
+                <input
+                  type="text"
+                  class="builder-perk-input"
+                  list="perk-name-options"
+                  placeholder="add perk, press Enter"
+                  (keydown.enter)="addPerk(column.key, $event)"
+                />
+              </div>
+            }
+            <datalist id="perk-name-options">
+              @for (name of perkNameOptions(); track name) {
+                <option [value]="name"></option>
               }
-              <input
-                type="text"
-                class="builder-perk-input"
-                list="perk-name-options"
-                placeholder="add perk, press Enter"
-                (keydown.enter)="addPerk(column.key, $event)"
-              />
+            </datalist>
+
+            <div class="builder-actions">
+              <button type="button" class="builder-save" (click)="saveDraft()">
+                {{ draft.editingId ? 'Save changes' : 'Add to list' }}
+              </button>
+              <button type="button" class="link-button" (click)="builder.set(null)">Cancel</button>
             </div>
           }
-          <datalist id="perk-name-options">
-            @for (name of perkNameOptions(); track name) {
-              <option [value]="name"></option>
-            }
-          </datalist>
-
-          <div class="builder-actions">
-            <button type="button" class="builder-save" (click)="saveDraft()">
-              {{ draft.editingId ? 'Save changes' : 'Add to list' }}
-            </button>
-            <button type="button" class="link-button" (click)="builder.set(null)">Cancel</button>
-          </div>
         }
       } @else {
         <div class="builder-actions">
@@ -281,7 +294,8 @@ export class MyListPage {
   protected readonly filterText = signal('');
   protected readonly builder = signal<BuilderDraft | null>(null);
   protected readonly confirmDelete = signal<string | null>(null);
-  private readonly defs = signal<LoadedDefs | null>(null);
+  protected readonly pickerFailed = signal(false);
+  protected readonly defs = signal<LoadedDefs | null>(null);
 
   protected readonly weaponIndex = computed(() => buildWeaponIndex(this.defs()?.items));
   protected readonly plugIndex = computed(() => buildPlugIndex(this.defs()?.items));
@@ -388,8 +402,36 @@ export class MyListPage {
     this.filterText.set((event.target as HTMLInputElement).value);
   }
 
+  /** The draft's perk names in the picker's field shape (for preselection). */
+  protected draftFields(draft: BuilderDraft): EntryColumnFields {
+    return {
+      barrels: draft.barrels,
+      mags: draft.mags,
+      col1: draft.col1,
+      col2: draft.col2,
+      origins: draft.origins,
+    };
+  }
+
+  protected onPickerSave(fields: EntryColumnFields): void {
+    this.builder.update((draft) =>
+      draft
+        ? {
+            ...draft,
+            barrels: [...fields.barrels],
+            mags: [...fields.mags],
+            col1: [...fields.col1],
+            col2: [...fields.col2],
+            origins: [...fields.origins],
+          }
+        : draft,
+    );
+    this.saveDraft();
+  }
+
   protected openBuilder(): void {
     this.searchText.set('');
+    this.pickerFailed.set(false);
     this.builder.set({
       editingId: null,
       name: '',
@@ -474,6 +516,7 @@ export class MyListPage {
 
   protected editEntry(entry: CustomListEntry): void {
     this.confirmDelete.set(null);
+    this.pickerFailed.set(false);
     this.builder.set({
       editingId: entry.id,
       itemHash: entry.itemHash,
