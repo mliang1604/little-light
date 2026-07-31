@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-07-24T05:02:02.371Z",
+ "generatedAt": "2026-07-31T01:52:00.176Z",
  "sourceFile": "Destiny 2_ Endgame Analysis.xlsx",
  "weaponCount": 748,
  "weapons": [
@@ -27178,6 +27178,1704 @@
    ],
    "description": "very unnatural activation requirement for extremely mediocre effect",
    "rank": 70,
+   "tier": "F"
+  }
+ ],
+ "setBonuses": [
+  {
+   "set": "TM Custom",
+   "source": "Spire of the Watcher",
+   "season": "29",
+   "bonus": "High Noon",
+   "pieces": 4,
+   "tags": [
+    "damage"
+   ],
+   "trigger": "precision damage within ?s of weapon ready",
+   "effect": "7% damage for 3s (doubled for Tex weapons)",
+   "description": "best-in-class damage booster set bonus, irreplaceable effect",
+   "rank": 1,
+   "tier": "S"
+  },
+  {
+   "set": "Exodus Down",
+   "source": "Nessus",
+   "season": "29",
+   "bonus": "Repurposed Charge",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "gaining, losing, or spending Armor Charge",
+   "effect": "13% / 21% / 30% (up to 35%) DR, start/extensions are 3s per stack, 5? HP heal and starts crit health regen",
+   "description": "probably most consistent build-agnostic survivability set bonus in the game",
+   "rank": 2,
+   "tier": "S"
+  },
+  {
+   "set": "Promised",
+   "source": "Salvation's Edge",
+   "season": "29",
+   "bonus": "Stable Resonance",
+   "pieces": 2,
+   "tags": [
+    "survivability",
+    "damage"
+   ],
+   "trigger": "elite+ kill",
+   "effect": "25% DR and 7% damage for 12s, refreshable",
+   "description": "excellent global DR for a 2pc., a little reliant on elite+ presence but very strong if applicable",
+   "rank": 3,
+   "tier": "S"
+  },
+  {
+   "set": "Atheon's Memory",
+   "source": "Vault of Glass",
+   "season": "29",
+   "bonus": "Collective Power",
+   "pieces": 4,
+   "tags": [
+    "damage"
+   ],
+   "trigger": "5 damage instances with subclass buff active",
+   "effect": "Orb of Power at feet (effective 5s ICD)",
+   "description": "exclusive effect, great for extra super, Still Hunt, Argent mod facilitation, essentially Attrition Orbs without any setup",
+   "rank": 4,
+   "tier": "S"
+  },
+  {
+   "set": "CODA",
+   "source": "Prophecy",
+   "season": "29",
+   "bonus": "So Very Thin",
+   "pieces": 4,
+   "tags": [
+    "ability",
+    "survivability"
+   ],
+   "trigger": "Light weapon kills · Dark or kinetic weapon kills · alternating weapon kills within ?s",
+   "effect": "22?% grenade energy · 22?% melee energy · 40% DR for 5s, refreshable on kill",
+   "description": "easily the most consistent source of high DR if able to play around swapping polarities, excellent chunk gains too",
+   "rank": 5,
+   "tier": "S"
+  },
+  {
+   "set": "Smoke Jumper",
+   "source": "Solo/Fireteam Ops",
+   "season": "27",
+   "bonus": "Ride Together, Die Together",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "orb pickup",
+   "effect": "40% DR decaying for 3s",
+   "description": "excellent pairing with Attrition Orbs / triple arm orb gen mod setups, a little build-dependent but solid regardless",
+   "rank": 6,
+   "tier": "A"
+  },
+  {
+   "set": "Legacy's Oath",
+   "source": "Deep Stone Crypt",
+   "season": "29",
+   "bonus": "Augmented Servos",
+   "pieces": 2,
+   "tags": [
+    "splash"
+   ],
+   "trigger": "powered melee kill",
+   "effect": "9m disorienting pulse",
+   "description": "probably best melee-focused set bonus in the game, effective DR from blind, constantly reprocable",
+   "rank": 7,
+   "tier": "A"
+  },
+  {
+   "set": "Crystocrene",
+   "source": "Europa",
+   "season": "29",
+   "bonus": "Resupply",
+   "pieces": 2,
+   "tags": [
+    "ammo",
+    "ability"
+   ],
+   "trigger": "kill (12s ICD)",
+   "effect": "additive 20% ammo progress for both types (effectively ~7x at 0, ~3-3.5x at 100) and Orb Of Power",
+   "description": "probably currently bugged and works in combat; actually pretty decent and about doubles ammo gen if 5 kills/12s",
+   "rank": 8,
+   "tier": "A"
+  },
+  {
+   "set": "Nezarec's Nightmare",
+   "source": "Root of Nightmares",
+   "season": "29",
+   "bonus": "Dream-Devourer",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "elite+ finisher · Devour",
+   "effect": "Devour · 20% DR",
+   "description": "good for controllable environments for getting Devour on non-Devour subclasses, otherwise DR isn't that high",
+   "rank": 9,
+   "tier": "A"
+  },
+  {
+   "set": "Pantheos Resplendent",
+   "source": "Pantheon",
+   "season": "29",
+   "bonus": "Well Prepared",
+   "pieces": 2,
+   "tags": [
+    "ability"
+   ],
+   "trigger": "ammo pickup · Armor Charge (6 stacks)",
+   "effect": "Armor Charge · 10 Health per stack",
+   "description": "enables infinite special finishers with Curative Orbs, works with Stacks on Stacks",
+   "rank": 10,
+   "tier": "A"
+  },
+  {
+   "set": "Oryx's Memory",
+   "source": "King's Fall",
+   "season": "29",
+   "bonus": "Ascendant Escape",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "critical health after elite+ kill",
+   "effect": "invisibility for 6-8s, no ICD",
+   "description": "instant tracking break and invis when needed is very helpful",
+   "rank": 11,
+   "tier": "A"
+  },
+  {
+   "set": "Deep Explorer",
+   "source": "Duality",
+   "season": "29",
+   "bonus": "Bittersweet",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "weapon stow",
+   "effect": "35 / 65 / 87.5 / 105 / 130 / 170 / 195 / full HP per stack",
+   "description": "in practice, a very large amount of healing uptime as long as you play around swapping weapons, have to forgo DR",
+   "rank": 12,
+   "tier": "A"
+  },
+  {
+   "set": "AION Adapter",
+   "source": "Kepler - Mythic",
+   "season": "27",
+   "bonus": "Force Absorption",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "micro-missile, rocket, or GL kill",
+   "effect": "20% splash DR and 60% self explosive DR for 15s",
+   "description": "splash is a fair amount of incoming damage, but overshadowed by other more universal DR options",
+   "rank": 13,
+   "tier": "A"
+  },
+  {
+   "set": "Oryx's Memory",
+   "source": "King's Fall",
+   "season": "29",
+   "bonus": "Iron Sharpens Iron",
+   "pieces": 2,
+   "tags": [
+    "ammo"
+   ],
+   "trigger": "elite+ kill",
+   "effect": "additive 12% special ammo progress, 7.5% heavy ammo progress",
+   "description": "still pretty solid post-nerf in elite-heavy encounters, just not overpowered, worse than Europa 2pc. with lower elite presence",
+   "rank": 14,
+   "tier": "A"
+  },
+  {
+   "set": "Great Hunt",
+   "source": "Last Wish",
+   "season": "29",
+   "bonus": "Taken Armaments",
+   "pieces": 4,
+   "tags": [
+    "ammo"
+   ],
+   "trigger": "grenade kills",
+   "effect": "additive 10% heavy ammo progress",
+   "description": "makes Getaway warlock an ammo printer with mod support",
+   "rank": 15,
+   "tier": "A"
+  },
+  {
+   "set": "Techeun's Regalia",
+   "source": "Shattered Throne",
+   "season": "29",
+   "bonus": "Truth to Power",
+   "pieces": 4,
+   "tags": [
+    "survivability",
+    "ability"
+   ],
+   "trigger": "dealing damage (1), kills (20-35), or finishers (60-90), up to 999 stacks",
+   "effect": "up to 15% DR, +50% grenade/melee regen, +35% class regen",
+   "description": "consistent DR source that doesn't require much, but doesn't have a high ceiling and is tied to 4pc.",
+   "rank": 16,
+   "tier": "A"
+  },
+  {
+   "set": "Sage Protector",
+   "source": "Equilibrium",
+   "season": "28",
+   "bonus": "Combat Meditation",
+   "pieces": 2,
+   "tags": [
+    "ability"
+   ],
+   "trigger": "sword damage",
+   "effect": "5% grenade and class · 10% if Blade Focus active",
+   "description": "enables ability spam strategies using high hit count swords like casters and Ergo, also decent for neutral depending on build",
+   "rank": 17,
+   "tier": "A"
+  },
+  {
+   "set": "Crota's Memory",
+   "source": "Crota's End",
+   "season": "29",
+   "bonus": "Power of the Son",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "being in combat for 12s, ends when out of combat for 7s",
+   "effect": "?% flinch resist and 15% DR (increases to 25% at 24s like Chaos Reshaped)",
+   "description": "high uptime DR with little thinking required, not best-in-class and 2pc. isn't universally useful",
+   "rank": 18,
+   "tier": "A"
+  },
+  {
+   "set": "Iron Panoply",
+   "source": "Iron Banner",
+   "season": "27",
+   "bonus": "Iron Conviction",
+   "pieces": 4,
+   "tags": [
+    "survivability",
+    "ammo"
+   ],
+   "trigger": "critical health",
+   "effect": "35 ammo gen, ?% flinch resist, 15?% DR within 15?m for 7s, refreshable",
+   "description": "pretty decently high uptime DR and ammo gen as long as kill cycle is kept up, also 2pc. is not bad",
+   "rank": 19,
+   "tier": "B"
+  },
+  {
+   "set": "Iron Battalion",
+   "source": "Iron Banner",
+   "season": "29",
+   "bonus": "Supercyclical",
+   "pieces": 4,
+   "tags": [
+    "ability"
+   ],
+   "trigger": "kills in super",
+   "effect": "5% super refund per kill, up to 6",
+   "description": "insane Well uptime with Phoenix Protocol, potentially roam supers as well in non-boss encounters",
+   "rank": 20,
+   "tier": "B"
+  },
+  {
+   "set": "Great Hunt",
+   "source": "Last Wish",
+   "season": "29",
+   "bonus": "Taken Barrier",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "grenade kill",
+   "effect": "10% DR for 7s (refreshable)",
+   "description": "like Ferro but better uptime for specifically Getaway warlock, but there are better DR uptime set bonuses",
+   "rank": 21,
+   "tier": "B"
+  },
+  {
+   "set": "Reverie Dawn",
+   "source": "Dreaming City",
+   "season": "29",
+   "bonus": "A Wish for Protection",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "taking ~55 HP within ~4s?",
+   "effect": "Amplified effect, ? reload and ?% flinch resistance for 7s (5s ICD after expiry)",
+   "description": "enemy accuracy drop effect is good but can be obtained through other means, easy to activate, ICD sucks, maybe for solo DPS?",
+   "rank": 22,
+   "tier": "B"
+  },
+  {
+   "set": "Swordmaster",
+   "source": "Pinnacle Ops",
+   "season": "28",
+   "bonus": "Stesso Tempo",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "blocking damage with glaive or sword",
+   "effect": "50% DR for 3s after dropping guard, refreshable by blocking again even without damage",
+   "description": "very specific playstyle but very strong DR source if played around",
+   "rank": 23,
+   "tier": "B"
+  },
+  {
+   "set": "TM Custom",
+   "source": "Spire of the Watcher",
+   "season": "29",
+   "bonus": "Old Martian Diplomacy",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "weapon stow after elite+ kill",
+   "effect": "40? HP and 12m disorient pulse, <2s ICD",
+   "description": "worse Duality 4pc. effect, pretty large disorient pulse radius, uptime isn't amazing but infinite stow",
+   "rank": 24,
+   "tier": "B"
+  },
+  {
+   "set": "Yearning Echo",
+   "source": "Grasp of Avarice",
+   "season": "29",
+   "bonus": "Overflowing Coffers",
+   "pieces": 4,
+   "tags": [
+    "ability",
+    "splash"
+   ],
+   "trigger": "orb/elemental pickup with stacks · Tangle destruction with stacks · critical health",
+   "effect": "?% more ability energy · 4.5x Tangle damage (5+ stacks) · 4 orbs shot forward (5+ stacks)",
+   "description": "currently bugged and gives no super gains; potential for orb chaining, also usable with Whirling Maelstrom",
+   "rank": 25,
+   "tier": "B"
+  },
+  {
+   "set": "Ferropotent",
+   "source": "Solo/Fireteam Ops",
+   "season": "28",
+   "bonus": "Rapid Repair",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "shield healing (except orb pickup), once per full heal",
+   "effect": "10% DR and ?% flinch resist for 7s",
+   "description": "non-stackable low DR, sort of universal but full healing requirement limits uptime",
+   "rank": 26,
+   "tier": "B"
+  },
+  {
+   "set": "Techsec",
+   "source": "Solo/Fireteam Ops",
+   "season": "27",
+   "bonus": "Concussive Rounds",
+   "pieces": 4,
+   "tags": [
+    "splash"
+   ],
+   "trigger": "elite+ kill or kinetic shield break",
+   "effect": "disorienting wave within 10m for 4.5s",
+   "description": "good with glaive melee builds and certain kinetic primaries, maybe High Albedo",
+   "rank": 27,
+   "tier": "B"
+  },
+  {
+   "set": "Twofold Crown",
+   "source": "Trials of Osiris",
+   "season": "27",
+   "bonus": "Crook and Flail",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "ammo brick pickup",
+   "effect": "70 HP",
+   "description": "Kinetic Synthesis is permanent now, so this becomes a lot more viable",
+   "rank": 28,
+   "tier": "B"
+  },
+  {
+   "set": "Swordmaster",
+   "source": "Pinnacle Ops",
+   "season": "28",
+   "bonus": "Balestra",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "sword, glaive, or melee damage",
+   "effect": "exhaust for 5s",
+   "description": "potentially useful for melee builds/DPS",
+   "rank": 29,
+   "tier": "B"
+  },
+  {
+   "set": "Promised",
+   "source": "Salvation's Edge",
+   "season": "29",
+   "bonus": "Resonance Redirection",
+   "pieces": 4,
+   "tags": [
+    "survivability",
+    "damage"
+   ],
+   "trigger": "~600 weapon damage (+0) with Stable Resonance",
+   "effect": "8m exhausting explosion (2?s ICD)",
+   "description": "exhaust blast has fairly small radius, uptime is about once every other kill",
+   "rank": 30,
+   "tier": "B"
+  },
+  {
+   "set": "Last Discipline",
+   "source": "Crucible",
+   "season": "27",
+   "bonus": "Power Loader",
+   "pieces": 4,
+   "tags": [
+    "ammo"
+   ],
+   "trigger": "orb pickup",
+   "effect": "6% special progress",
+   "description": "strongly dependent on team environment, if built into can be used with strong non-Kinetic Synthesis options like Still Hunt",
+   "rank": 31,
+   "tier": "B"
+  },
+  {
+   "set": "Thunderhead",
+   "source": "Neomuna",
+   "season": "29",
+   "bonus": "License to Thrill",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "grenade usage or Nanotech Tracer Missiles activation (10 stacks)",
+   "effect": "12-30% melee (5m) DR for 15s",
+   "description": "perfectly suits grapple melee, Nanotech Tracer portion not really relevant unless Nanotech sword releases",
+   "rank": 32,
+   "tier": "B"
+  },
+  {
+   "set": "Disaster Corps",
+   "source": "Crucible",
+   "season": "27",
+   "bonus": "Pleas Heard",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "auto rifle, scout rifle, or sidearm kill-reload within 3s",
+   "effect": "20 HP/s until interrupted by damage, firing, or casting ability, can be reactivated within time window",
+   "description": "currently bugged and heals 5 HP/s; in practice decent sustain, like a pseudo-Heal Clip effect but worse",
+   "rank": 33,
+   "tier": "B"
+  },
+  {
+   "set": "Bushido",
+   "source": "Pinnacle Ops",
+   "season": "27",
+   "bonus": "Iaido",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "weapon kill within 5s of reload or ready, 3s ICD, must reload/swap after ICD over",
+   "effect": "35 HP",
+   "description": "pretty small HP benefit, but easy to activate without any planning, reload/swap requirement a little annoying",
+   "rank": 34,
+   "tier": "B"
+  },
+  {
+   "set": "Iron Panoply",
+   "source": "Iron Banner",
+   "season": "27",
+   "bonus": "Vigilant Watch",
+   "pieces": 2,
+   "tags": [
+    "survivability",
+    "stats"
+   ],
+   "trigger": "shield health below ? HP up to ? HP · weapon kill at critical health, 5s ICD",
+   "effect": "up to ? stability and ? handling · 30 HP",
+   "description": "slightly better than Bushido due to timing of healing, but HP amount is still very small",
+   "rank": 35,
+   "tier": "B"
+  },
+  {
+   "set": "Collective Psyche",
+   "source": "Desert Perpetual",
+   "season": "27",
+   "bonus": "Doppler Effect",
+   "pieces": 4,
+   "tags": [
+    "ability"
+   ],
+   "trigger": "passive",
+   "effect": "solar buffs and strand debuffs last 50% longer, 70% with Solace/Continuity",
+   "description": "poor 2pc., can be good for extending sever and increasing Restoration duration on Prismatic or through Physic",
+   "rank": 36,
+   "tier": "C"
+  },
+  {
+   "set": "Nezarec's Nightmare",
+   "source": "Root of Nightmares",
+   "season": "29",
+   "bonus": "Bad Dreams",
+   "pieces": 2,
+   "tags": [
+    "ability"
+   ],
+   "trigger": "3 subclass-debuffed kills, no ICD or rank requirement",
+   "effect": "Orb of Power",
+   "description": "free passive orb gen for most builds, but not amazing or particularly noticeable",
+   "rank": 37,
+   "tier": "C"
+  },
+  {
+   "set": "AION Adapter",
+   "source": "Kepler - Mythic",
+   "season": "27",
+   "bonus": "Reactive Shock",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "being hit by melee after Force Absorption",
+   "effect": "disorienting burst within ?m for 4.5s",
+   "description": "being hit by melee is already a very poor circumstance in endgame content, disorient effect is available for less",
+   "rank": 38,
+   "tier": "C"
+  },
+  {
+   "set": "Bushido",
+   "source": "Pinnacle Ops",
+   "season": "27",
+   "bonus": "Unfaltering Focus",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "bow, shotgun, or sword kill",
+   "effect": "10% non-stackable DR for 7s, 2s extensions on trigger-matching damage up to 10s",
+   "description": "despite being refreshable on-damage DR, 10% non-stackable is very low",
+   "rank": 39,
+   "tier": "C"
+  },
+  {
+   "set": "AION Renewal",
+   "source": "Kepler",
+   "season": "27",
+   "bonus": "Reactive Booster",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "sprinting while critical, suspended, slowed, or frozen after Force Converter",
+   "effect": "Speed Booster",
+   "description": "only source of instant Speed Booster in the game, actually a decent escape tool but doesn't grant Amplified",
+   "rank": 40,
+   "tier": "C"
+  },
+  {
+   "set": "Techsec",
+   "source": "Solo/Fireteam Ops",
+   "season": "27",
+   "bonus": "Wrecker",
+   "pieces": 2,
+   "tags": [
+    "damage"
+   ],
+   "trigger": "passive",
+   "effect": "200% kinetic damage to shields/overshields, 15% kinetic damage to constructs",
+   "description": "essentially just exists to make 4pc. function, otherwise not very useful outside edge cases like Calus final and boss Subjugators",
+   "rank": 41,
+   "tier": "C"
+  },
+  {
+   "set": "Exodus Down",
+   "source": "Nessus",
+   "season": "29",
+   "bonus": "Emergency Electromagnet",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "critical health",
+   "effect": "collects nearby orbs and ammo within 10?m, multiple orbs count as simultaneous for 4pc.",
+   "description": "not particularly useful unless paired with 4pc. or mod setup",
+   "rank": 42,
+   "tier": "C"
+  },
+  {
+   "set": "Crota's Memory",
+   "source": "Crota's End",
+   "season": "29",
+   "bonus": "Cursed Fist",
+   "pieces": 2,
+   "tags": [
+    "splash"
+   ],
+   "trigger": "melee kill",
+   "effect": "same radius as origin trait Cursed Thrall explosion, less damage (257 at +0)",
+   "description": "extra explosions are nice, but damage is quite low and DSC 2pc. is definitely favored in endgame",
+   "rank": 43,
+   "tier": "C"
+  },
+  {
+   "set": "Seventh Seraph",
+   "source": "Cosmodrome",
+   "season": "29",
+   "bonus": "Rasputin's Reprisal",
+   "pieces": 4,
+   "tags": [
+    "splash",
+    "survivability"
+   ],
+   "trigger": "elite+/construct kills or Tangle destruction with Warmind Charges",
+   "effect": "216/405 damage 10m solar explosion that heals allies for 25?/50 HP (construct/elite+), <1s ICD",
+   "description": "probably best splash-focused set bonus, especially high uptime on crystal spam builds",
+   "rank": 44,
+   "tier": "C"
+  },
+  {
+   "set": "Sage Protector",
+   "source": "Equilibrium",
+   "season": "28",
+   "bonus": "Blade Focus",
+   "pieces": 4,
+   "tags": [
+    "damage"
+   ],
+   "trigger": "guarding for 1.35s, then hitting within 1s",
+   "effect": "10% sword damage, 2x lunge for 7s",
+   "description": "damage loss to activate effect, not really worth pairing with 2pc. effect either, basically just used for movement tech",
+   "rank": 45,
+   "tier": "C"
+  },
+  {
+   "set": "Dark Age",
+   "source": "Warlord's Ruin",
+   "season": "29",
+   "bonus": "Healing Initiative",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "class ability with Initiative stacks",
+   "effect": "creates stackable 8s healing drone that deploys 10-50 HP pulses every 2s (5 total)",
+   "description": "very cool concept, unfortunately healing doesn't last long and requires Initiative stacking, can't use Sage Protector",
+   "rank": 46,
+   "tier": "C"
+  },
+  {
+   "set": "Iron Battalion",
+   "source": "Iron Banner",
+   "season": "29",
+   "bonus": "Primary Honing",
+   "pieces": 2,
+   "tags": [
+    "stats",
+    "damage"
+   ],
+   "trigger": "passive",
+   "effect": "? handling, ? reload, and up to 12% additional non-boss damage at 200 Weapons for primaries",
+   "description": "probably the best non-boss damage booster out there, completely passive, also free stat boost for primary QoL, great 2pc. efficiency",
+   "rank": 47,
+   "tier": "C"
+  },
+  {
+   "set": "Yearning Echo",
+   "source": "Grasp of Avarice",
+   "season": "29",
+   "bonus": "Untold Greed",
+   "pieces": 2,
+   "tags": [
+    "survivability",
+    "stats"
+   ],
+   "trigger": "ammo/orb/elemental pickup or Tangle destruction (100 stacks)",
+   "effect": "up to ~15% DR at 25+ stacks and ? reload, 10 stacks lost on critical health",
+   "description": "low uptime given requirements to get individual stacks, much simpler and more universal DR available at 2pc. level",
+   "rank": 48,
+   "tier": "C"
+  },
+  {
+   "set": "Apostate's Blade",
+   "source": "Pit of Heresy",
+   "season": "29",
+   "bonus": "Regenerative Threshold",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "finisher, then critical health",
+   "effect": "20 HP and starts health regen",
+   "description": "would be a lot better if it wasn't just 20 HP, finisher requirement not really worth given weak effect",
+   "rank": 49,
+   "tier": "C"
+  },
+  {
+   "set": "Techeun's Regalia",
+   "source": "Shattered Throne",
+   "season": "29",
+   "bonus": "Queensfoil Rush",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "finisher",
+   "effect": "200? HP overshield during, 7m slowing burst after",
+   "description": "already generally quite safe during a finisher, slowing burst is okay, specific playstyle",
+   "rank": 50,
+   "tier": "C"
+  },
+  {
+   "set": "AION Renewal",
+   "source": "Kepler",
+   "season": "27",
+   "bonus": "Force Converter",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "sprinting after micro-missile, rocket, or GL kill",
+   "effect": "Speed Booster after sprinting for 2.5s",
+   "description": "in theory a good escape tool, but activation period makes it much less reactive in practice, compare to constant DR",
+   "rank": 51,
+   "tier": "C"
+  },
+  {
+   "set": "Smoke Jumper",
+   "source": "Solo/Fireteam Ops",
+   "season": "27",
+   "bonus": "Too Old for This",
+   "pieces": 4,
+   "tags": [
+    "survivability",
+    "ammo"
+   ],
+   "trigger": "elite+ finisher",
+   "effect": "16% additional special progress and 35 HP",
+   "description": "for finisher requirement, ammo increase is very disappointing compared to modern ammo-boosting set bonuses, HP isn't much",
+   "rank": 52,
+   "tier": "C"
+  },
+  {
+   "set": "Apostate's Blade",
+   "source": "Pit of Heresy",
+   "season": "29",
+   "bonus": "Melee Conduction",
+   "pieces": 4,
+   "tags": [
+    "damage"
+   ],
+   "trigger": "melee hits with Radiant, Restoration, or Cure",
+   "effect": "28 damage 7m 30-40 scorch explosion on hit, 1s ICD",
+   "description": "cool for buildcrafting, unfortunately splash isn't insane enough to outdo having constant DR",
+   "rank": 53,
+   "tier": "C"
+  },
+  {
+   "set": "Thunderhead",
+   "source": "Neomuna",
+   "season": "29",
+   "bonus": "Lethal Weave",
+   "pieces": 4,
+   "tags": [
+    "ability",
+    "ammo"
+   ],
+   "trigger": "unraveled kill",
+   "effect": "10% grenade energy, +10% special ammo progress if grenade full",
+   "description": "suits Prismatic hunter playstyle pretty well, have to forgo other 2pc. DR options, but potentially worth a look",
+   "rank": 54,
+   "tier": "C"
+  },
+  {
+   "set": "Dreambane",
+   "source": "Moon",
+   "season": "29",
+   "bonus": "Nightmarish Resilience",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "8 weapon damage instances (0.45s ICD) within 3s of each or kill with Unstable Essence",
+   "effect": "20 HP and begins health regen, 2s ICD",
+   "description": "similar to PoH 2pc., except healing effect cannot be stowed and is mostly passive off of sprees",
+   "rank": 55,
+   "tier": "C"
+  },
+  {
+   "set": "Flain",
+   "source": "Sundered Doctrine",
+   "season": "29",
+   "bonus": "Knit Together",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "Threadling hit within ?s of reaching critical health",
+   "effect": "~50? HP per hit",
+   "description": "sustain with Weaver's Call, 2pc., Euphony, and Horde Shuttle, but forgoing DR for travel-based critical healing",
+   "rank": 56,
+   "tier": "C"
+  },
+  {
+   "set": "Lustrous",
+   "source": "Solstice",
+   "season": "27",
+   "bonus": "Cauterize",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "3 solar kills with 3?s between",
+   "effect": "35 HP (?s ICD)",
+   "description": "same HP as Bushido, just tied to kill counter CD rather than actual timer, also 4pc. instead",
+   "rank": 57,
+   "tier": "C"
+  },
+  {
+   "set": "Luminopotent",
+   "source": "Solo/Fireteam Ops",
+   "season": "29",
+   "bonus": "Shock and Clear",
+   "pieces": 4,
+   "tags": [
+    "ability"
+   ],
+   "trigger": "jolt or jolted kills",
+   "effect": "makes Ionic Trace (no ICD?)",
+   "description": "good for Ionic Trace spam builds, seems to have essentially no cooldown, no DR or sustain from 2pc. though",
+   "rank": 58,
+   "tier": "C"
+  },
+  {
+   "set": "Veritas",
+   "source": "Throne World",
+   "season": "29",
+   "bonus": "Lucent Transmutation",
+   "pieces": 2,
+   "tags": [
+    "ability"
+   ],
+   "trigger": "finisher or 2 spaced powered melee kills",
+   "effect": "elemental pickup based on Light subclass (5s ICD, Firesprite and Void Breach initiate global CD)",
+   "description": "free Firesprite, Void Breach, or Ionic Trace on finisher, also gives higher ability uptime on any melee build",
+   "rank": 59,
+   "tier": "C"
+  },
+  {
+   "set": "Taken King",
+   "source": "Ghosts of the Deep",
+   "season": "29",
+   "bonus": "Lucent Swarm",
+   "pieces": 4,
+   "tags": [
+    "splash"
+   ],
+   "trigger": "orb pickup · 2 ability kills",
+   "effect": "extends Ceremony to 30s · spawns 60m tracking Arc moth for 8s",
+   "description": "competes with DSC 2pc. except takes 4pc., forces useless 2pc., and also works with grenades",
+   "rank": 60,
+   "tier": "C"
+  },
+  {
+   "set": "Ferropotent",
+   "source": "Solo/Fireteam Ops",
+   "season": "28",
+   "bonus": "Built From Scratch",
+   "pieces": 4,
+   "tags": [
+    "ammo"
+   ],
+   "trigger": "ammo below ?%",
+   "effect": "primary kills give +3% special progress, special kills give +2% heavy progress",
+   "description": "very small ammo difference, also cannot generate surplus ammo if high reserves",
+   "rank": 61,
+   "tier": "C"
+  },
+  {
+   "set": "Cyberserpent Null",
+   "source": "Gambit",
+   "season": "29",
+   "bonus": "Bountiful Munitions",
+   "pieces": 4,
+   "tags": [
+    "ammo"
+   ],
+   "trigger": "kills with Adrenal Rush active",
+   "effect": "?% special ammo progress, increased to ?% against elite+ and Taken",
+   "description": "maybe the most universal special ammo generation set bonus, but not extremely significant and 2pc. sucks",
+   "rank": 62,
+   "tier": "C"
+  },
+  {
+   "set": "Resonant Fury",
+   "source": "Vow of the Disciple",
+   "season": "29",
+   "bonus": "Siphoning Touch",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "weapon hits or glaive melee hits (5 stacks, mag-based), then switching weapons",
+   "effect": "30 / 60 / 90 / 105 / 120 HP (based on stacks consumed)",
+   "description": "mag-based means bow, rocket, or BGL-based damage can trigger very quickly on swap, however Duality 4pc. is better",
+   "rank": 63,
+   "tier": "C"
+  },
+  {
+   "set": "Eutechnology",
+   "source": "Arena/Pinnacle Ops",
+   "season": "29",
+   "bonus": "Gift of the Ley Lines",
+   "pieces": 2,
+   "tags": [
+    "ability"
+   ],
+   "trigger": "3 void kills within 5?s of each",
+   "effect": "Void Breach (?s ICD)",
+   "description": "not the most universally valuable elemental pickup type, spree requirement is a little hefty",
+   "rank": 64,
+   "tier": "C"
+  },
+  {
+   "set": "Triumphal Anthem",
+   "source": "Crucible",
+   "season": "29",
+   "bonus": "Scoot to Loot",
+   "pieces": 2,
+   "tags": [
+    "refill"
+   ],
+   "trigger": "sliding",
+   "effect": "picks up ammo within 15m and gives 25 reload and 25 handling for ?s",
+   "description": "Gravity Well-type effect, not really sure where this would be useful outside of getting OoB ammo off hunter",
+   "rank": 65,
+   "tier": "C"
+  },
+  {
+   "set": "Legacy's Oath",
+   "source": "Deep Stone Crypt",
+   "season": "29",
+   "bonus": "God-like Judgment",
+   "pieces": 4,
+   "tags": [
+    "damage"
+   ],
+   "trigger": "critical health or super cast",
+   "effect": "570 damage (+0) heat-seeking missile array, no ICD",
+   "description": "entire missile array does the same damage as a single adaptive sniper shot",
+   "rank": 66,
+   "tier": "C"
+  },
+  {
+   "set": "Veritas",
+   "source": "Throne World",
+   "season": "29",
+   "bonus": "Lucent Tithes",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "elite+ finisher",
+   "effect": "50? HP and 3 Void moths that give 22.5HP Void Overshield to allies each",
+   "description": "not the best reward for an elite+ finisher compared to other set bonuses, eHP gain is pretty decent",
+   "rank": 67,
+   "tier": "C"
+  },
+  {
+   "set": "Flain",
+   "source": "Sundered Doctrine",
+   "season": "29",
+   "bonus": "Sinew Stitching",
+   "pieces": 2,
+   "tags": [
+    "splash"
+   ],
+   "trigger": "any damage taken (25?% chance) or reaching critical HP",
+   "effect": "Threadling spawn (5s ICD, separate for both triggers)",
+   "description": "not the worst Threadling spawn source, has artifact synergy, but much better neutral set bonuses exist",
+   "rank": 68,
+   "tier": "C"
+  },
+  {
+   "set": "Uncaged Deviants",
+   "source": "Desert Perpetual - Epic",
+   "season": "27",
+   "bonus": "Superluminal Motion",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "super damage then movement",
+   "effect": "30 HP/s for 10s, refreshable",
+   "description": "not the worst for DPS, specifically for Well warlock, but there are definitely better options, especially for 4pc.",
+   "rank": 69,
+   "tier": "C"
+  },
+  {
+   "set": "Reverie Dawn",
+   "source": "Dreaming City",
+   "season": "29",
+   "bonus": "A Wish Fulfilled",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "deaggro effect ending (any kill ends early)",
+   "effect": "Cure x1",
+   "description": "held back immensely by 5s reproc ICD, also Cure x1 is not much healing given activation rate",
+   "rank": 70,
+   "tier": "C"
+  },
+  {
+   "set": "Spacewalk",
+   "source": "Vesper's Host",
+   "season": "29",
+   "bonus": "Augmented Explosives",
+   "pieces": 4,
+   "tags": [
+    "splash"
+   ],
+   "trigger": "grenade usage",
+   "effect": "?m disorienting pulse before detonation",
+   "description": "relatively weak subclass effect tied to a very long cooldown, also 2pc. sucks",
+   "rank": 71,
+   "tier": "D"
+  },
+  {
+   "set": "Seventh Seraph",
+   "source": "Cosmodrome",
+   "season": "29",
+   "bonus": "Rasputin's Wrath",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "AoE, solar ability, Seventh Seraph, IKELOS, Outbreak, Sleeper kills (10 stacks)",
+   "effect": "3 Weapons and 3 Grenade per stack for 10s",
+   "description": "arguably the two best stats to have as a passive benefit, but still not that noticeable",
+   "rank": 72,
+   "tier": "D"
+  },
+  {
+   "set": "Circuit",
+   "source": "Sparrow Racing League",
+   "season": "29",
+   "bonus": "Revving Up",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "fast movement (10 stacks) · sprinting for 2.5s at max stacks",
+   "effect": "+5% critical regen speed per stack (~1.63x speed, starts 0.5s faster) · Speed Booster",
+   "description": "takes way too long to stack through normal gameplay pattern, loses stacks very quickly, regen effect is decent but uptime not great",
+   "rank": 73,
+   "tier": "D"
+  },
+  {
+   "set": "Wildwood",
+   "source": "EDZ",
+   "season": "29",
+   "bonus": "Watchtower",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "ADS precision kills",
+   "effect": "25% DR until ADS stopped",
+   "description": "not really practical in most PvE scenarios, non-stackable DR is available at this level in a broader application",
+   "rank": 74,
+   "tier": "D"
+  },
+  {
+   "set": "CODA",
+   "source": "Prophecy",
+   "season": "29",
+   "bonus": "Between Poles",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "Light weapon kills (5 stacks) · Dark or kinetic weapon kills (5 stacks) · Polarity change removes stacks",
+   "effect": "8 Grenade per stack for 10s · 8 Melee per stack for 10s",
+   "description": "most grenade/melee builds already invest into high stat, not really worth spending set bonus to do so",
+   "rank": 75,
+   "tier": "D"
+  },
+  {
+   "set": "Kentarch 3",
+   "source": "Garden of Salvation",
+   "season": "29",
+   "bonus": "Network Upload",
+   "pieces": 4,
+   "tags": [
+    "ability"
+   ],
+   "trigger": "weapon kills",
+   "effect": "?% melee energy to allies within ?m",
+   "description": "basically just gives you Pugilist as a 4pc. set bonus",
+   "rank": 76,
+   "tier": "D"
+  },
+  {
+   "set": "Pantheos Resplendent",
+   "source": "Pantheon",
+   "season": "29",
+   "bonus": "Down the Line",
+   "pieces": 4,
+   "tags": [
+    "damage"
+   ],
+   "trigger": "damaging miniboss+ enemies (10 stacks, 1s ICD, any damage)",
+   "effect": "15% damage to minor/elites, 1-2 stacks (minor/elite) removed on kill (1s window?)",
+   "description": "reverse Redirection, 15% not that much and definitely an odd choice for a 4pc.",
+   "rank": 77,
+   "tier": "D"
+  },
+  {
+   "set": "First Ascent",
+   "source": "Pale Heart",
+   "season": "29",
+   "bonus": "Stack 'Em Up",
+   "pieces": 2,
+   "tags": [
+    "ability"
+   ],
+   "trigger": "kills of different elements (5 stacks)",
+   "effect": "1.2% Transcendence gains per stack for 24s, cannot refresh at 5 stacks",
+   "description": "results in 15-20% Transcendence progress if requirements are fulfilled, gains do not progress further at 5 stacks",
+   "rank": 78,
+   "tier": "D"
+  },
+  {
+   "set": "Thriving Survivor",
+   "source": "Lawless Frontier",
+   "season": "28",
+   "bonus": "Room Clearing",
+   "pieces": 4,
+   "tags": [
+    "stats",
+    "ammo"
+   ],
+   "trigger": "3 heat or primary weapon kills with 4s between each",
+   "effect": "40 Grenade, 40 Weapon, 40 ammo gen for heat/primary weapons for 10s",
+   "description": "pretty solid stat bonuses, kill spree requirements are not the worst, held back by low impact 2pc.",
+   "rank": 79,
+   "tier": "D"
+  },
+  {
+   "set": "Eutechnology",
+   "source": "Arena/Pinnacle Ops",
+   "season": "29",
+   "bonus": "Techeun's Foresight",
+   "pieces": 4,
+   "tags": [
+    "splash"
+   ],
+   "trigger": "kill after Void Breach pickup",
+   "effect": "~3m / 87 damage (+0) void explosion (increased to ~5m / 173 damage if within 7s of pickup)",
+   "description": "splash damage and radius are both underwhelming, also long effective cooldown between each explosion",
+   "rank": 80,
+   "tier": "D"
+  },
+  {
+   "set": "Atheon's Memory",
+   "source": "Vault of Glass",
+   "season": "29",
+   "bonus": "Radiolaria Breach",
+   "pieces": 2,
+   "tags": [
+    "stats",
+    "splash"
+   ],
+   "trigger": "orb pickup, then critical health, once per full heal",
+   "effect": "50 Health for 7.5s, drops 4 radiolaria pools around player in a clover pattern, ~5m radius",
+   "description": "survivability effect is very weak, pools barely stagger enemies, not very effective overall",
+   "rank": 81,
+   "tier": "D"
+  },
+  {
+   "set": "Resonant Fury",
+   "source": "Vow of the Disciple",
+   "season": "29",
+   "bonus": "Resonant Plating",
+   "pieces": 2,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "taking miniboss+ melee damage",
+   "effect": "starts health regen",
+   "description": "regen can be immediately interrupted, combatant class + melee requirement is very strict",
+   "rank": 82,
+   "tier": "D"
+  },
+  {
+   "set": "Triumphal Anthem",
+   "source": "Crucible",
+   "season": "29",
+   "bonus": "Shoot to Scoot",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "weapon damage",
+   "effect": "slides are 33% longer and give 50% DR while sliding",
+   "description": "gives Transversives slide, high DR while sliding, not really practical",
+   "rank": 83,
+   "tier": "D"
+  },
+  {
+   "set": "Wildwood",
+   "source": "EDZ",
+   "season": "29",
+   "bonus": "Field Expertise",
+   "pieces": 4,
+   "tags": [
+    "stats",
+    "damage"
+   ],
+   "trigger": "ADS precision kills (5 stacks)",
+   "effect": "up to ? reload, ? aim assist, 10% non-boss damage for 15s (ends early on body kills)",
+   "description": "10% is almost unnoticeable for non-boss, also requires only crit kills",
+   "rank": 84,
+   "tier": "D"
+  },
+  {
+   "set": "Spacewalk",
+   "source": "Vesper's Host",
+   "season": "29",
+   "bonus": "Augmented Armaments",
+   "pieces": 2,
+   "tags": [
+    "damage"
+   ],
+   "trigger": "disoriented combatant",
+   "effect": "15% primary damage",
+   "description": "fairly situational, not many good pairings to activate disorient, 15% isn't really worth given setup",
+   "rank": 85,
+   "tier": "D"
+  },
+  {
+   "set": "Circuit",
+   "source": "Sparrow Racing League",
+   "season": "29",
+   "bonus": "Dielectric Drift",
+   "pieces": 4,
+   "tags": [
+    "splash"
+   ],
+   "trigger": "sliding with Speed Booster",
+   "effect": "jolts enemies in front",
+   "description": "jolt is a pretty easy effect to apply without this specific requirement, also has pretty mediocre 2pc. attached",
+   "rank": 86,
+   "tier": "D"
+  },
+  {
+   "set": "Crystocrene",
+   "source": "Europa",
+   "season": "29",
+   "bonus": "From the Storm",
+   "pieces": 4,
+   "tags": [
+    "survivability"
+   ],
+   "trigger": "being out of combat for 12s",
+   "effect": "Frost Armor buildup every 4?s until reentering combat",
+   "description": "passive time requirement is extremely long and unlikely to activate in endgame content",
+   "rank": 87,
+   "tier": "D"
+  },
+  {
+   "set": "Deep Explorer",
+   "source": "Duality",
+   "season": "29",
+   "bonus": "Built Bitter",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "damage taken (? HP per stack)",
+   "effect": "? reload per stack until stowed (up to 50? reload and 0.85x? reload duration)",
+   "description": "essentially Bitterspite in set bonus form, not bad but just QoL stats",
+   "rank": 88,
+   "tier": "E"
+  },
+  {
+   "set": "Kentarch 3",
+   "source": "Garden of Salvation",
+   "season": "29",
+   "bonus": "Network Admin",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "being within 15m of ally · being within 15m of Network Admin",
+   "effect": "? handling and ? reload · ? Health",
+   "description": "generally unnoticeable / QoL stats, even if pretty easy to activate",
+   "rank": 89,
+   "tier": "E"
+  },
+  {
+   "set": "Cyberserpent Null",
+   "source": "Gambit",
+   "season": "29",
+   "bonus": "Adrenal Rush",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "sprinting for 0.5s",
+   "effect": "30 reload, 0.95x reload duration, and 40 handling for ?s, ?s extension on kill",
+   "description": "free stats, very easy to activate, but no strongly tangible PvE impact",
+   "rank": 90,
+   "tier": "E"
+  },
+  {
+   "set": "Last Discipline",
+   "source": "Crucible",
+   "season": "27",
+   "bonus": "Terminal Velocity",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "primary kill",
+   "effect": "20 reload and 0.95x reload duration for primaries for 6s",
+   "description": "free reload QoL for primary weapons, nothing beyond that",
+   "rank": 91,
+   "tier": "E"
+  },
+  {
+   "set": "Lustrous",
+   "source": "Solstice",
+   "season": "27",
+   "bonus": "Photogalvanic",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "receiving healing without full HP",
+   "effect": "20? handling, 10 reload, 0.85x reload duration, ?% flinch resist for solar weapons for 4s",
+   "description": "QoL stats, pretty easy activation but solar-specific",
+   "rank": 92,
+   "tier": "E"
+  },
+  {
+   "set": "Wild Anthem",
+   "source": "Crucible",
+   "season": "28",
+   "bonus": "Fanfare",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "<50% of magazine, non-empty magazine",
+   "effect": "15 reload and 0.95x reload duration",
+   "description": "basically free reload as long as you're not compulsive, bonus isn't really that big though",
+   "rank": 93,
+   "tier": "E"
+  },
+  {
+   "set": "Uncaged Deviants",
+   "source": "Desert Perpetual - Epic",
+   "season": "27",
+   "bonus": "Special Relativity",
+   "pieces": 2,
+   "tags": [
+    "refill"
+   ],
+   "trigger": "ammo brick pickup",
+   "effect": "refills stowed specials",
+   "description": "Shoot to Loot already does this",
+   "rank": 94,
+   "tier": "E"
+  },
+  {
+   "set": "First Ascent",
+   "source": "Pale Heart",
+   "season": "29",
+   "bonus": "Burn 'Em Down",
+   "pieces": 4,
+   "tags": [
+    "ability"
+   ],
+   "trigger": "using grenade during Transcendence",
+   "effect": "~6% grenade energy per Stack 'Em Up stack",
+   "description": "effect is pretty weak, and requirement is awful for one-time use",
+   "rank": 95,
+   "tier": "E"
+  },
+  {
+   "set": "Dreambane",
+   "source": "Moon",
+   "season": "29",
+   "bonus": "Nightmarish Power",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "elite+ kill",
+   "effect": "30 Grenade and 30 Melee for 15s, refreshable",
+   "description": "stats are of the less noticeable variety",
+   "rank": 96,
+   "tier": "E"
+  },
+  {
+   "set": "Dark Age",
+   "source": "Warlord's Ruin",
+   "season": "29",
+   "bonus": "Taking Initiative",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "melee or sword hit (5 stacks, 8s each, decay one by one)",
+   "effect": "? handling and ? reload for 8s",
+   "description": "like Adrenal Rush but more niche activation requirement",
+   "rank": 97,
+   "tier": "E"
+  },
+  {
+   "set": "Luminopotent",
+   "source": "Solo/Fireteam Ops",
+   "season": "29",
+   "bonus": "Ionic Overclock",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "Amplified",
+   "effect": "? handling, ? reload, and ? vent speed for fusions, LFRs, and heat weapons",
+   "description": "Eddy Current-esque effect, QoL stats but no major PvE impact",
+   "rank": 98,
+   "tier": "E"
+  },
+  {
+   "set": "Collective Psyche",
+   "source": "Desert Perpetual",
+   "season": "27",
+   "bonus": "Accretion",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "ammo brick pickup (20 stacks: special 1, heavy 3)",
+   "effect": "0.0125?x ready/stow duration per stack, up to 0.75x",
+   "description": "very high swap animation multiplier, but purely QoL and no strong PvE benefit",
+   "rank": 99,
+   "tier": "E"
+  },
+  {
+   "set": "Shrewd Survivor",
+   "source": "Lawless Frontier",
+   "season": "28",
+   "bonus": "Hotshot",
+   "pieces": 4,
+   "tags": [
+    "PvP"
+   ],
+   "trigger": "kill with Reflex Action active",
+   "effect": "15? stability, 20 reload, ? aim assist for Reflex Action weapons, 30 Weapons for 10s",
+   "description": "only one helpful cooldown stat, limited to small weapon subset, and tied to a 4pc. at that",
+   "rank": 100,
+   "tier": "E"
+  },
+  {
+   "set": "Per Audacia",
+   "source": "Crucible",
+   "season": "29",
+   "bonus": "Primary Chain",
+   "pieces": 2,
+   "tags": [
+    "PvP"
+   ],
+   "trigger": "primary kill (? stacks)",
+   "effect": "? mobility, ? range, ? handling for primaries until death",
+   "description": "handling is marginally helpful but benefit is very limited in PvE",
+   "rank": 101,
+   "tier": "E"
+  },
+  {
+   "set": "Thriving Survivor",
+   "source": "Lawless Frontier",
+   "season": "28",
+   "bonus": "Opening Act",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "grenade kill",
+   "effect": "? stability and ? vent/reload speed to heat/primary weapons for 15s",
+   "description": "reload is nice but restricted to specific weapon types and activation requirement is much harder than most reload set bonuses",
+   "rank": 102,
+   "tier": "E"
+  },
+  {
+   "set": "Disaster Corps",
+   "source": "Crucible",
+   "season": "27",
+   "bonus": "Magnificent Duty",
+   "pieces": 4,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "critical health or healing critical ally",
+   "effect": "20 range, 20 stability, 30 reload, 0.9x reload duration for auto rifles, scout rifles, and sidearms for 11s",
+   "description": "trigger is definitely not that easy to come by, and reload is helpful but restricted",
+   "rank": 103,
+   "tier": "E"
+  },
+  {
+   "set": "Per Audacia",
+   "source": "Crucible",
+   "season": "29",
+   "bonus": "Sublime Transit",
+   "pieces": 4,
+   "tags": [
+    "PvP"
+   ],
+   "trigger": "passive",
+   "effect": "? mobility, 6.25% sprint speed, 33% slide distance",
+   "description": "gives Transversive Steps effect passively, should stack with one other movement boost (lightweight/exotic)?",
+   "rank": 104,
+   "tier": "E"
+  },
+  {
+   "set": "Taken King",
+   "source": "Ghosts of the Deep",
+   "season": "29",
+   "bonus": "The Ceremony",
+   "pieces": 2,
+   "tags": [
+    "stats"
+   ],
+   "trigger": "finisher or ally revive",
+   "effect": "30 Super for 30s, refreshable",
+   "description": "Super is one of less important stats to have during roam, pretty much unnoticeable",
+   "rank": 105,
+   "tier": "E"
+  },
+  {
+   "set": "Wild Anthem",
+   "source": "Crucible",
+   "season": "28",
+   "bonus": "SUROS Harmony",
+   "pieces": 4,
+   "tags": [
+    "PvP"
+   ],
+   "trigger": "reloading",
+   "effect": "? handling and ?% flinch resist for 6s, SUROS Synergy weapons get 15 range",
+   "description": "only handling on a 4pc. set bonus, basically unnoticeable",
+   "rank": 106,
+   "tier": "E"
+  },
+  {
+   "set": "Shrewd Survivor",
+   "source": "Lawless Frontier",
+   "season": "28",
+   "bonus": "Reflex Action",
+   "pieces": 2,
+   "tags": [
+    "PvP"
+   ],
+   "trigger": "readying heat weapon, SMG, or hand cannon",
+   "effect": "50 handling, 0.6x ready, -2.5% accuracy cone for 1.5s, extends on damage",
+   "description": "generally unnoticeable / QoL stats, even if pretty easy to activate",
+   "rank": 107,
+   "tier": "E"
+  },
+  {
+   "set": "Cruel Electrum",
+   "source": "Trials of Osiris",
+   "season": "29",
+   "bonus": "Primary Survivor",
+   "pieces": 2,
+   "tags": [
+    "PvP"
+   ],
+   "trigger": "ally death or solo",
+   "effect": "? handling, ? reload, ? aim assist, ?% reduced flinch",
+   "description": "technically helpful stats but requirements aren't really skill-sourced",
+   "rank": 108,
+   "tier": "F"
+  },
+  {
+   "set": "New Demotic",
+   "source": "Trials of Osiris",
+   "season": "28",
+   "bonus": "Martingale",
+   "pieces": 4,
+   "tags": [
+    "PvP"
+   ],
+   "trigger": "ally death or revive",
+   "effect": "? handling and ?x ADS duration for ?s",
+   "description": "technically helpful stats but requirements aren't really skill-sourced",
+   "rank": 109,
+   "tier": "F"
+  },
+  {
+   "set": "New Demotic",
+   "source": "Trials of Osiris",
+   "season": "28",
+   "bonus": "Paroli",
+   "pieces": 2,
+   "tags": [
+    "PvP"
+   ],
+   "trigger": "sliding",
+   "effect": "?% flinch resist for ?s",
+   "description": "does literally nothing in PvE",
+   "rank": 110,
+   "tier": "F"
+  },
+  {
+   "set": "Cruel Electrum",
+   "source": "Trials of Osiris",
+   "season": "29",
+   "bonus": "Primary Phantom",
+   "pieces": 4,
+   "tags": [
+    "PvP"
+   ],
+   "trigger": "primary kill",
+   "effect": "removed from radar for ?s, ends upon readying non-primary",
+   "description": "does literally nothing in PvE",
+   "rank": 111,
+   "tier": "F"
+  },
+  {
+   "set": "Twofold Crown",
+   "source": "Trials of Osiris",
+   "season": "27",
+   "bonus": "Gift of Sight",
+   "pieces": 4,
+   "tags": [
+    "PvP"
+   ],
+   "trigger": "primary kill",
+   "effect": "enhanced radar for 5s",
+   "description": "does literally nothing in PvE",
+   "rank": 112,
    "tier": "F"
   }
  ]

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { BUNGIE_ROOT } from '../../core/bungie';
+import type { ArmorSetAssessment } from '../../core/armor-sets';
 import type { ItemView } from '../../core/inventory';
 import type { RollAssessment } from '../../core/rolls';
 
@@ -42,12 +43,12 @@ const MAX_GEAR_TIER = 5;
           }
         </span>
       }
-      @if (roll(); as r) {
+      @if (sheetTier() || roll()?.isGodRoll) {
         <span class="tile-flags" aria-hidden="true">
-          @if (r.weapon.tier; as sheetTier) {
-            <span [class]="'tile-sheet-tier sheet-tier-' + sheetTier">{{ sheetTier }}</span>
+          @if (sheetTier(); as tier) {
+            <span [class]="'tile-sheet-tier sheet-tier-' + tier">{{ tier }}</span>
           }
-          @if (r.isGodRoll) {
+          @if (roll()?.isGodRoll) {
             <span class="tile-god">★</span>
           }
         </span>
@@ -72,6 +73,8 @@ const MAX_GEAR_TIER = 5;
 export class ItemTile {
   readonly item = input.required<ItemView>();
   readonly roll = input<RollAssessment | null>(null);
+  /** Set-bonus rating for armor, the counterpart of `roll` for weapons. */
+  readonly armorSet = input<ArmorSetAssessment | null>(null);
   readonly movable = input(false);
   readonly busy = input(false);
   readonly selected = output<ItemSelection>();
@@ -96,6 +99,11 @@ export class ItemTile {
 
   protected readonly perfect = computed(() => this.roll()?.isPerfectRoll ?? false);
 
+  /** A weapon's own sheet tier, or the set tier for armor. */
+  protected readonly sheetTier = computed(
+    () => this.roll()?.weapon.tier ?? this.armorSet()?.bestTier,
+  );
+
   protected readonly pips = computed(() => {
     const gearTier = this.item().gearTier ?? 0;
     return Array.from({ length: Math.min(gearTier, MAX_GEAR_TIER) }, (_, i) => i);
@@ -111,6 +119,10 @@ export class ItemTile {
     const sheet = roll?.weapon.tier
       ? ` · Sheet ${roll.weapon.tier}${roll.weapon.rank ? ' #' + roll.weapon.rank : ''}${rollNote}`
       : '';
-    return `${item.name} · ${item.itemType}${power}${crafted}${gearTier}${sheet}`;
+    const set = this.armorSet();
+    const setNote = set
+      ? ` · ${set.setName} set${set.bestTier ? ` · Sheet ${set.bestTier}` : ''}`
+      : '';
+    return `${item.name} · ${item.itemType}${power}${crafted}${gearTier}${sheet}${setNote}`;
   });
 }

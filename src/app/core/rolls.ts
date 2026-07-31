@@ -43,6 +43,26 @@ export interface SheetPerk {
   readonly tier?: string;
 }
 
+/**
+ * A row from the sheet's Set Bonuses tab — one armor set's 2- or 4-piece
+ * bonus, rated on its own. `bonus` is the in-game perk name, which is how
+ * these rows join to the manifest's equipable item sets (set display names
+ * drift; perk names don't).
+ */
+export interface SheetSetBonus {
+  readonly set: string;
+  readonly source?: string;
+  readonly season?: string;
+  readonly bonus: string;
+  readonly pieces?: number;
+  readonly tags: readonly string[];
+  readonly trigger?: string;
+  readonly effect?: string;
+  readonly description?: string;
+  readonly rank?: number;
+  readonly tier?: string;
+}
+
 export interface EndgameAnalysis {
   readonly generatedAt: string;
   readonly sourceFile: string;
@@ -50,6 +70,7 @@ export interface EndgameAnalysis {
   readonly weapons: readonly SheetWeapon[];
   readonly shoppingList: readonly SheetShoppingItem[];
   readonly perks?: readonly SheetPerk[];
+  readonly setBonuses?: readonly SheetSetBonus[];
 }
 
 const VARIANT_SUFFIX = /\s*\((adept|timelost|harrowed)\)\s*$/i;
@@ -84,6 +105,18 @@ export function shoppingWeapon(item: SheetShoppingItem): SheetWeapon {
     enhanceable: false,
     columns: { barrel: [], mag: [], perk1: item.col1, perk2: item.col2, origin: [] },
   };
+}
+
+export type SetBonusIndex = ReadonlyMap<string, SheetSetBonus>;
+
+/** Keyed by the bonus perk name — the stable join to the manifest's sets. */
+export function buildSetBonusIndex(bonuses: readonly SheetSetBonus[]): SetBonusIndex {
+  const index = new Map<string, SheetSetBonus>();
+  for (const bonus of bonuses) {
+    const key = normalizeName(bonus.bonus);
+    if (!index.has(key)) index.set(key, bonus);
+  }
+  return index;
 }
 
 export type PerkIndex = ReadonlyMap<string, SheetPerk>;

@@ -8,10 +8,13 @@ import {
   untracked,
 } from '@angular/core';
 import { AccountService } from '../../core/account.service';
+import { assessArmorSet } from '../../core/armor-sets';
+import type { ArmorSetAssessment } from '../../core/armor-sets';
 import { AuthService } from '../../core/auth.service';
 import { BungieApiService } from '../../core/bungie-api.service';
 import { ManifestService } from '../../core/manifest.service';
 import { RollsService } from '../../core/rolls.service';
+import type { RollsState } from '../../core/rolls.service';
 import {
   ENGRAM_CAPACITY,
   POSTMASTER_CAPACITY,
@@ -201,6 +204,7 @@ interface FilteredInventory {
                     <app-item-tile
                       [item]="lost"
                       [roll]="rollOf(lost)"
+                      [armorSet]="setOf(lost)"
                       (selected)="openDetail($event)"
                     />
                   }
@@ -367,6 +371,7 @@ interface FilteredInventory {
                         <app-item-tile
                           [item]="equipped"
                           [roll]="rollOf(equipped)"
+                          [armorSet]="setOf(equipped)"
                           (selected)="openDetail($event)"
                         />
                       } @else {
@@ -378,6 +383,7 @@ interface FilteredInventory {
                         <app-item-tile
                           [item]="stored"
                           [roll]="rollOf(stored)"
+                          [armorSet]="setOf(stored)"
                           [movable]="true"
                           [busy]="isPending(stored.instanceId)"
                           (selected)="openDetail($event)"
@@ -405,6 +411,7 @@ interface FilteredInventory {
                       <app-item-tile
                         [item]="stored"
                         [roll]="rollOf(stored)"
+                        [armorSet]="setOf(stored)"
                         [movable]="true"
                         [busy]="isPending(stored.instanceId)"
                         (selected)="openDetail($event)"
@@ -430,6 +437,7 @@ interface FilteredInventory {
                     <app-item-tile
                       [item]="stored"
                       [roll]="rollOf(stored)"
+                      [armorSet]="setOf(stored)"
                       (selected)="openDetail($event)"
                     />
                   }
@@ -444,6 +452,7 @@ interface FilteredInventory {
           [detail]="s.detail"
           [anchor]="s.anchorEl"
           [roll]="s.roll"
+          [armorSet]="s.armorSet"
           [breakers]="s.breakers"
           (closed)="selected.set(null)"
           (lockToggled)="toggleLock($event)"
@@ -486,10 +495,13 @@ export class InventoryPage {
     detail: ItemDetailView;
     anchorEl: HTMLElement;
     roll: RollAssessment | null;
+    armorSet: ArmorSetAssessment | null;
     breakers: readonly BreakerDef[];
   } | null>(null);
 
   private defs: LoadedDefs | null = null;
+  private readonly setCache = new Map<number, ArmorSetAssessment | null>();
+  private setCacheState: RollsState | null = null;
   private profileData: DestinyFullProfile | null = null;
   private loadedId: string | null = null;
 
@@ -652,6 +664,26 @@ export class InventoryPage {
   protected rollOf(item: ItemView): RollAssessment | null {
     this.rolls.state();
     return this.rolls.assess(item);
+  }
+
+  /**
+   * Set-bonus rating for an armor piece, memoized per item hash — this runs
+   * per tile on every render pass, and the grid holds hundreds of them.
+   */
+  protected setOf(item: ItemView): ArmorSetAssessment | null {
+    const state = this.rolls.state();
+    if (state !== this.setCacheState) {
+      this.setCache.clear();
+      this.setCacheState = state;
+    }
+    const cached = this.setCache.get(item.itemHash);
+    if (cached !== undefined) return cached;
+    const set = this.defs?.armorSets.get(item.itemHash);
+    const assessment = set
+      ? assessArmorSet(set, (perk) => this.rolls.lookupSetBonus(perk))
+      : null;
+    this.setCache.set(item.itemHash, assessment);
+    return assessment;
   }
 
   protected isPending(instanceId: string | undefined): boolean {
@@ -891,6 +923,7 @@ export class InventoryPage {
       ),
       anchorEl,
       roll: this.rolls.assess(item),
+      armorSet: this.setOf(item),
       breakers,
     });
   }

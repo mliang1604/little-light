@@ -55,8 +55,8 @@ function splitCell(value) {
     .filter((part) => part && part !== 'N/A' && part !== 'None');
 }
 
-function headerIndex(rows) {
-  const rowIndex = rows.findIndex((row) => row.some((cell) => clean(cell) === 'Name'));
+function headerIndex(rows, marker = 'Name') {
+  const rowIndex = rows.findIndex((row) => row.some((cell) => clean(cell) === marker));
   if (rowIndex < 0) return null;
   const map = new Map();
   rows[rowIndex].forEach((cell, column) => {
@@ -136,6 +136,49 @@ function parsePerksTab(tab) {
   return perks;
 }
 
+/**
+ * Armor set bonuses — two rows per set (a 2-piece and a 4-piece bonus), each
+ * ranked and tiered on its own. `bonus` is the in-game perk name, which is how
+ * the app joins these rows to the manifest's equipable item sets.
+ */
+function parseSetBonuses() {
+  const rows = sheetRows('Set Bonuses');
+  if (!rows) {
+    console.warn('!! missing tab: Set Bonuses');
+    return [];
+  }
+  const header = headerIndex(rows, 'Set');
+  if (!header) {
+    console.warn('!! no header row in tab: Set Bonuses');
+    return [];
+  }
+  const cell = (row, name) => (header.map.has(name) ? row[header.map.get(name)] : null);
+
+  const bonuses = [];
+  for (const row of rows.slice(header.rowIndex + 1)) {
+    const setLines = splitCell(cell(row, 'Set'));
+    const bonus = clean(cell(row, 'Bonus'));
+    if (setLines.length === 0 || !bonus) continue;
+    const pieces = Number(clean(cell(row, 'Pcs')));
+    const rank = Number(clean(cell(row, 'Rank')));
+    bonuses.push({
+      set: setLines[0],
+      source: setLines.slice(1).join(' · ') || undefined,
+      season: clean(cell(row, 'Season')) || undefined,
+      bonus,
+      pieces: Number.isFinite(pieces) && pieces > 0 ? pieces : undefined,
+      tags: splitCell(cell(row, 'Tags')),
+      // Multi-line trigger/effect cells pair line by line; keep them readable.
+      trigger: splitCell(cell(row, 'Trigger')).join(' · ') || undefined,
+      effect: splitCell(cell(row, 'Effect')).join(' · ') || undefined,
+      description: clean(cell(row, 'Description')) || undefined,
+      rank: Number.isFinite(rank) && rank > 0 ? rank : undefined,
+      tier: clean(cell(row, 'Tier')) || undefined,
+    });
+  }
+  return bonuses;
+}
+
 function parseShoppingList() {
   const rows = sheetRows('Shopping List');
   if (!rows) {
@@ -171,6 +214,7 @@ for (const [tab, type] of Object.entries(WEAPON_TABS)) {
 }
 const shoppingList = parseShoppingList();
 const perks = [...parsePerksTab('Perks'), ...parsePerksTab('Origin Traits')];
+const setBonuses = parseSetBonuses();
 
 const data = {
   generatedAt: new Date().toISOString(),
@@ -179,10 +223,11 @@ const data = {
   weapons,
   shoppingList,
   perks,
+  setBonuses,
 };
 
 writeFileSync(OUTPUT, JSON.stringify(data, null, 1));
 console.log(
-  `\ntotal: ${weapons.length} weapons, ${shoppingList.length} shopping items, ${perks.length} perks`,
+  `\ntotal: ${weapons.length} weapons, ${shoppingList.length} shopping items, ${perks.length} perks, ${setBonuses.length} set bonuses`,
 );
 console.log(`wrote: ${OUTPUT}`);

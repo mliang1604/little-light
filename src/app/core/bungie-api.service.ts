@@ -31,6 +31,8 @@ export interface ManifestInfo {
   readonly socketCategoryDefPath: string;
   readonly breakerDefPath: string;
   readonly sandboxPerkDefPath: string;
+  /** Armor set bonuses; undefined on manifests that predate them. */
+  readonly itemSetDefPath?: string;
 }
 
 interface RawFullItemDef {
@@ -166,6 +168,8 @@ export class BungieApiService {
     const socketCategoryDefPath = en?.['DestinySocketCategoryDefinition'];
     const breakerDefPath = en?.['DestinyBreakerTypeDefinition'];
     const sandboxPerkDefPath = en?.['DestinySandboxPerkDefinition'];
+    // Armor set bonuses; absent on older manifests, so it stays optional.
+    const itemSetDefPath = en?.['DestinyEquipableItemSetDefinition'];
     if (
       !itemLitePath ||
       !statDefPath ||
@@ -182,6 +186,7 @@ export class BungieApiService {
       socketCategoryDefPath,
       breakerDefPath,
       sandboxPerkDefPath,
+      itemSetDefPath,
     };
   }
 
