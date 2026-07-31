@@ -9,6 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { fitsCharacter } from '../../core/inventory';
 import type { ItemView } from '../../core/inventory';
 
 /** Drag state shared between the inventory page and its drop targets. */
@@ -31,6 +32,8 @@ export class DragState {
 @Directive({ selector: '[dropTarget]' })
 export class DropTarget implements OnDestroy {
   readonly dropBucket = input.required<number>();
+  /** The target character's class; omitted for the vault, which takes anything. */
+  readonly dropClass = input<number | undefined>(undefined);
   readonly dropped = output<void>();
 
   private readonly state = inject(DragState);
@@ -52,7 +55,12 @@ export class DropTarget implements OnDestroy {
   }
 
   private eligible(): boolean {
-    return this.state.dragging()?.bucket === this.dropBucket();
+    const item = this.state.dragging();
+    if (item?.bucket !== this.dropBucket()) return false;
+    // Class-locked armor can't go to another Guardian, so don't accept the
+    // drop — the cursor stays "no drop" instead of Bungie rejecting it later.
+    const classType = this.dropClass();
+    return classType == null || fitsCharacter(item, classType);
   }
 
   // The browser picks the drag cursor at target entry from dragenter: left

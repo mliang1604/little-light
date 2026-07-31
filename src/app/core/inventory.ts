@@ -84,6 +84,16 @@ export const GEAR_BUCKETS: readonly { readonly hash: number; readonly label: str
 /** Everything in the vault sits in the General bucket; its definition says where it belongs. */
 const VAULT_BUCKET = 138197802;
 
+/**
+ * Whether a character can hold an item at all. Armor is class-locked, so a
+ * Warlock's legs can never sit on a Titan — Bungie rejects the transfer, so
+ * the UI must not offer it. Class-agnostic gear (every weapon) has no
+ * classType and fits everyone.
+ */
+export function fitsCharacter(item: ItemView, classType: number): boolean {
+  return item.classType == null || item.classType === classType;
+}
+
 const ENGRAM_BUCKET = 375726501;
 const POSTMASTER_BUCKET = 215593132;
 
