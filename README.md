@@ -13,6 +13,8 @@ A lightweight [Destiny 2](https://www.bungie.net/7/en/Destiny/NewLight) god-roll
 - **Drag-and-drop transfers** — drag unequipped weapons/armor between characters and the vault (character↔character routes through the vault automatically); drop onto an equipped slot to equip. Requires the *Move or equip Destiny gear* OAuth scope — after enabling it on your Bungie app, sign out and back in. Desktop mouse only.
 - **Endgame Analysis roll filtering** — weapons are scored against the community "Destiny 2: Endgame Analysis" spreadsheet: tiles show the sheet tier and a ★ when your roll has the recommended perks available in distinct columns (god roll), the item popover shows tier/rank/source/notes with recommended perks ringed, and a filter bar (text + chips for tier, match quality, type, element, slot, gear tier, source) hides everything else. A **Shopping** page renders the sheet's farm list with owned/satisfied checks against your inventory.
 
+- **Armor set bonus tiers** — armor tiles show the sheet's tier for their set bonus, and the item popover lists the set's 2- and 4-piece bonuses with trigger, effect, tier, and commentary. Set membership comes from the manifest's equipable item sets; the sheet's ratings join on the bonus perk name, so set renames don't break the link.
+
 ## Stack
 
 Angular 21 (standalone components, signals, zoneless) · TypeScript · no runtime dependencies beyond Angular. The browser talks to `www.bungie.net/Platform` directly.
@@ -64,7 +66,7 @@ Roll recommendations, perk ratings, and the shopping list come from the communit
 npm run sheet:convert -- "path/to/Destiny 2_ Endgame Analysis.xlsx"
 ```
 
-(The path defaults to `C:\Users\mlian\Downloads\Destiny 2_ Endgame Analysis.xlsx`.) Check the printed per-tab counts, then commit the regenerated JSON through a PR. The converter reads the 20 live weapon tabs plus the Shopping List, maps columns by their header names, and splits newline-separated option cells.
+(The path defaults to `C:\Users\mlian\Downloads\Destiny 2_ Endgame Analysis.xlsx`.) Check the printed per-tab counts, then commit the regenerated JSON through a PR. The converter reads the 20 live weapon tabs plus the Shopping List, Perks, Origin Traits, and Set Bonuses tabs, maps columns by their header names, and splits newline-separated option cells.
 
 ## Google Drive sync (optional)
 

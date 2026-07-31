@@ -1,11 +1,19 @@
 import { Injectable, signal } from '@angular/core';
-import { buildPerkIndex, buildSheetIndex, evaluateRoll, normalizeName } from './rolls';
+import {
+  buildPerkIndex,
+  buildSetBonusIndex,
+  buildSheetIndex,
+  evaluateRoll,
+  normalizeName,
+} from './rolls';
 import type {
   EndgameAnalysis,
   PerkIndex,
   RollAssessment,
+  SetBonusIndex,
   SheetIndex,
   SheetPerk,
+  SheetSetBonus,
   SheetWeapon,
 } from './rolls';
 import type { ItemView } from './inventory';
@@ -20,6 +28,7 @@ export class RollsService {
   private data: EndgameAnalysis | null = null;
   private index: SheetIndex | null = null;
   private perkIndex: PerkIndex | null = null;
+  private setBonusIndex: SetBonusIndex | null = null;
   private inflight: Promise<void> | null = null;
   private readonly assessments = new Map<string, RollAssessment | null>();
 
@@ -46,6 +55,11 @@ export class RollsService {
     return this.perkIndex?.get(normalizeName(name));
   }
 
+  /** Sheet rating for an armor set bonus, by its in-game perk name. */
+  lookupSetBonus(perkName: string): SheetSetBonus | undefined {
+    return this.setBonusIndex?.get(normalizeName(perkName));
+  }
+
   /** Assessment for an owned item, memoized per instance; null when not on the sheet. */
   assess(item: ItemView): RollAssessment | null {
     if (!this.index) return null;
@@ -68,6 +82,7 @@ export class RollsService {
     this.data = (await response.json()) as EndgameAnalysis;
     this.index = buildSheetIndex(this.data.weapons);
     this.perkIndex = buildPerkIndex(this.data.perks ?? []);
+    this.setBonusIndex = buildSetBonusIndex(this.data.setBonuses ?? []);
     this.state.set('ready');
   }
 }

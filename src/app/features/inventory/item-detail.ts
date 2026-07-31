@@ -16,6 +16,7 @@ import { RollsService } from '../../core/rolls.service';
 import { composePlugDescription } from '../../core/inventory';
 import { normalizeName } from '../../core/rolls';
 import type { RollAssessment, SheetPerk } from '../../core/rolls';
+import type { ArmorSetAssessment } from '../../core/armor-sets';
 import type { ItemDetailView, ItemPlugView } from '../../core/inventory';
 import type { BreakerDef } from '../../core/manifest.service';
 
@@ -176,6 +177,46 @@ const PLUG_POPOVER_WIDTH = 260;
             </div>
           }
 
+          @if (armorSet(); as set) {
+            <div class="detail-sheet">
+              <p class="detail-sheet-line">
+                <a href="https://linktr.ee/TheAegisRelic" target="_blank" rel="noopener"
+                  >Endgame Analysis</a
+                >: <strong>{{ set.setName }}</strong> set
+                @if (set.bestTier; as tier) {
+                  <strong [class]="'sheet-tier-' + tier">{{ tier }}-tier</strong>
+                }
+                @if (set.source) {
+                  <span>· {{ set.source }}</span>
+                }
+              </p>
+              <dl class="detail-setbonus">
+                @for (bonus of set.bonuses; track bonus.pieces) {
+                  <div class="detail-setbonus-row">
+                    <dt>{{ bonus.pieces }}pc</dt>
+                    <dd>
+                      <span class="setbonus-name">{{ bonus.name }}</span>
+                      @if (bonus.tier; as tier) {
+                        <strong [class]="'sheet-tier-' + tier">{{ tier }}</strong>
+                      }
+                      @if (bonus.effect; as effect) {
+                        <div class="setbonus-effect">
+                          @if (bonus.trigger; as trigger) {
+                            <span class="setbonus-trigger">{{ trigger }}</span> →
+                          }
+                          {{ effect }}
+                        </div>
+                      }
+                      @if (bonus.description; as note) {
+                        <div class="setbonus-note">{{ note }}</div>
+                      }
+                    </dd>
+                  </div>
+                }
+              </dl>
+            </div>
+          }
+
           @if (detail().stats.length > 0) {
             <dl class="detail-stats">
               @for (stat of detail().stats; track stat.name) {
@@ -298,6 +339,7 @@ export class ItemDetail {
   readonly detail = input.required<ItemDetailView>();
   readonly anchor = input.required<HTMLElement>();
   readonly roll = input<RollAssessment | null>(null);
+  readonly armorSet = input<ArmorSetAssessment | null>(null);
   readonly breakers = input<readonly BreakerDef[]>([]);
   readonly closed = output<void>();
   /** Emits the desired lock state; the page owns the API call and view update. */

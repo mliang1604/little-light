@@ -20,6 +20,18 @@ export interface BreakerDef {
   readonly icon?: string;
 }
 
+/** One tier of an armor set's bonus; `perk` is the in-game perk name. */
+export interface ArmorSetBonusDef {
+  readonly pieces: number;
+  readonly perk: string;
+}
+
+export interface ArmorSetDef {
+  readonly hash: number;
+  readonly name: string;
+  readonly bonuses: readonly ArmorSetBonusDef[];
+}
+
 export type ItemDefs = ReadonlyMap<number, ItemDefLite>;
 export type StatNames = ReadonlyMap<number, string>;
 
@@ -31,6 +43,8 @@ export interface LoadedDefs {
   readonly breakers: ReadonlyMap<number, BreakerDef>;
   /** Sandbox perk hash → breaker enum, for the frame-granted champion perks. */
   readonly breakerPerks: ReadonlyMap<number, number>;
+  /** Armor item hash → the set it belongs to; empty before set bonuses existed. */
+  readonly armorSets: ReadonlyMap<number, ArmorSetDef>;
 }
 
 export type ManifestState =
@@ -58,14 +72,24 @@ interface RawBreakerDef {
   readonly displayProperties?: { readonly name?: string; readonly icon?: string };
 }
 
+interface RawItemSetDef {
+  readonly displayProperties?: { readonly name?: string };
+  readonly setItems?: readonly number[];
+  readonly setPerks?: readonly {
+    readonly requiredSetCount?: number;
+    readonly sandboxPerkHash?: number;
+  }[];
+}
+
 const META_KEY = 'manifest-meta';
 const ITEM_DEFS_KEY = 'item-defs';
 const STAT_DEFS_KEY = 'stat-defs';
 const SOCKET_CATEGORY_DEFS_KEY = 'socket-category-defs';
 const BREAKER_DEFS_KEY = 'breaker-defs';
 const BREAKER_PERKS_KEY = 'breaker-perk-map';
+const ARMOR_SETS_KEY = 'armor-set-defs';
 /** Bump when the trimmed shapes change so stale caches re-trim. */
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 const PROGRESS_STEP_BYTES = 2 * 1024 * 1024;
 
 /** "[Shield-Piercing] Barrier" etc. — the bracket token names the breaker verb. */
@@ -109,21 +133,26 @@ export class ManifestService {
 
     const cachedMeta = await idbGet<{ version: string; schema?: number }>(META_KEY);
     if (cachedMeta?.version === info.version && cachedMeta.schema === SCHEMA_VERSION) {
-      const [items, statNames, socketCategoryNames, breakers, breakerPerks] = await Promise.all([
-        idbGet<Map<number, ItemDefLite>>(ITEM_DEFS_KEY),
-        idbGet<Map<number, string>>(STAT_DEFS_KEY),
-        idbGet<Map<number, string>>(SOCKET_CATEGORY_DEFS_KEY),
-        idbGet<Map<number, BreakerDef>>(BREAKER_DEFS_KEY),
-        idbGet<Map<number, number>>(BREAKER_PERKS_KEY),
-      ]);
+      const [items, statNames, socketCategoryNames, breakers, breakerPerks, armorSets] =
+        await Promise.all([
+          idbGet<Map<number, ItemDefLite>>(ITEM_DEFS_KEY),
+          idbGet<Map<number, string>>(STAT_DEFS_KEY),
+          idbGet<Map<number, string>>(SOCKET_CATEGORY_DEFS_KEY),
+          idbGet<Map<number, BreakerDef>>(BREAKER_DEFS_KEY),
+          idbGet<Map<number, number>>(BREAKER_PERKS_KEY),
+          idbGet<Map<number, ArmorSetDef>>(ARMOR_SETS_KEY),
+        ]);
       if (
         items?.size &&
         statNames?.size &&
         socketCategoryNames?.size &&
         breakers?.size &&
-        breakerPerks?.size
+        breakerPerks?.size &&
+        // Presence, not size: an empty set table is legitimate and must not
+        // force the multi-megabyte item download on every load.
+        armorSets
       ) {
-        return { items, statNames, socketCategoryNames, breakers, breakerPerks };
+        return { items, statNames, socketCategoryNames, breakers, breakerPerks, armorSets };
       }
     }
 
@@ -136,9 +165,16 @@ export class ManifestService {
     const breakers = trimBreakerDefs(
       await fetchJson<Record<string, RawBreakerDef>>(BUNGIE_ROOT + info.breakerDefPath),
     );
-    const breakerPerks = trimBreakerPerkMap(
-      await fetchJson<Record<string, RawNamedDef>>(BUNGIE_ROOT + info.sandboxPerkDefPath),
+    const rawPerks = await fetchJson<Record<string, RawNamedDef>>(
+      BUNGIE_ROOT + info.sandboxPerkDefPath,
     );
+    const breakerPerks = trimBreakerPerkMap(rawPerks);
+    const armorSets = info.itemSetDefPath
+      ? trimArmorSets(
+          await fetchJson<Record<string, RawItemSetDef>>(BUNGIE_ROOT + info.itemSetDefPath),
+          rawPerks,
+        )
+      : new Map<number, ArmorSetDef>();
     const rawItems = await this.download(BUNGIE_ROOT + info.itemLitePath);
     this.state.set({ kind: 'processing' });
     const items = trimDefs(rawItems);
@@ -147,8 +183,9 @@ export class ManifestService {
     await idbSet(SOCKET_CATEGORY_DEFS_KEY, socketCategoryNames);
     await idbSet(BREAKER_DEFS_KEY, breakers);
     await idbSet(BREAKER_PERKS_KEY, breakerPerks);
+    await idbSet(ARMOR_SETS_KEY, armorSets);
     await idbSet(META_KEY, { version: info.version, schema: SCHEMA_VERSION });
-    return { items, statNames, socketCategoryNames, breakers, breakerPerks };
+    return { items, statNames, socketCategoryNames, breakers, breakerPerks, armorSets };
   }
 
   private async download(url: string): Promise<Record<string, RawItemDef>> {
@@ -223,6 +260,38 @@ function trimBreakerPerkMap(raw: Readonly<Record<string, RawNamedDef>>): Map<num
     if (enumValue) map.set(Number(hash), enumValue);
   }
   return map;
+}
+
+/** Manifest set names carry a trailing "Set"; the pieces themselves don't. */
+const SET_NAME_SUFFIX = /\s+set$/i;
+
+/**
+ * Indexes each set's member items by hash, so an armor piece resolves to its
+ * set in one lookup. Perk hashes resolve to names here because the sheet's
+ * ratings join on the perk name, not the set name.
+ */
+function trimArmorSets(
+  raw: Readonly<Record<string, RawItemSetDef>>,
+  perks: Readonly<Record<string, RawNamedDef>>,
+): Map<number, ArmorSetDef> {
+  const byItem = new Map<number, ArmorSetDef>();
+  for (const [hash, def] of Object.entries(raw)) {
+    const name = def.displayProperties?.name?.replace(SET_NAME_SUFFIX, '').trim();
+    if (!name || !def.setItems?.length) continue;
+    const bonuses: ArmorSetBonusDef[] = [];
+    for (const perk of def.setPerks ?? []) {
+      const perkName = perk.sandboxPerkHash
+        ? perks[String(perk.sandboxPerkHash)]?.displayProperties?.name
+        : undefined;
+      if (perk.requiredSetCount && perkName) {
+        bonuses.push({ pieces: perk.requiredSetCount, perk: perkName });
+      }
+    }
+    bonuses.sort((a, b) => a.pieces - b.pieces);
+    const set: ArmorSetDef = { hash: Number(hash), name, bonuses };
+    for (const itemHash of def.setItems) byItem.set(itemHash, set);
+  }
+  return byItem;
 }
 
 function trimNames(raw: Readonly<Record<string, RawNamedDef>>): Map<number, string> {
