@@ -670,6 +670,36 @@ button[type='submit']:disabled {
   font-size: 0.9rem;
 }
 
+/* Weapons / Armor segmented toggle in the panel heading. */
+.kondo-gear-toggle {
+  float: right;
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.kondo-gear-toggle button {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.kondo-gear-toggle button:hover {
+  color: var(--text);
+}
+
+.kondo-gear-on {
+  color: var(--text);
+  border-color: var(--accent);
+  background: rgb(245 220 86 / 0.14);
+}
+
 .kondo-steps {
   margin: 0;
   padding: 0 0 0 1.1rem;

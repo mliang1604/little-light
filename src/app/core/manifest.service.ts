@@ -13,6 +13,8 @@ export interface ItemDefLite {
   readonly watermark?: string;
   /** Intrinsic champion breaker enum: 1 Shield Piercing, 2 Disruption, 3 Stagger. */
   readonly breaker?: number;
+  /** 0 Titan, 1 Hunter, 2 Warlock; absent when any class can equip it. */
+  readonly classType?: number;
 }
 
 export interface BreakerDef {
@@ -61,6 +63,7 @@ interface RawItemDef {
   readonly itemTypeDisplayName?: string;
   readonly iconWatermark?: string;
   readonly breakerType?: number;
+  readonly classType?: number;
 }
 
 interface RawNamedDef {
@@ -89,7 +92,7 @@ const BREAKER_DEFS_KEY = 'breaker-defs';
 const BREAKER_PERKS_KEY = 'breaker-perk-map';
 const ARMOR_SETS_KEY = 'armor-set-defs';
 /** Bump when the trimmed shapes change so stale caches re-trim. */
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 const PROGRESS_STEP_BYTES = 2 * 1024 * 1024;
 
 /** "[Shield-Piercing] Barrier" etc. — the bracket token names the breaker verb. */
@@ -236,6 +239,8 @@ function trimDefs(raw: Readonly<Record<string, RawItemDef>>): ItemDefs {
       itemType: def.itemTypeDisplayName ?? '',
       watermark: def.iconWatermark,
       breaker: def.breakerType || undefined,
+      // 3 is "any class" — same meaning as absent, and cheaper to store.
+      classType: def.classType === 3 ? undefined : def.classType,
     });
   }
   return map;
