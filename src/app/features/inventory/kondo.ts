@@ -39,14 +39,6 @@ export interface KondoCandidate {
   readonly set?: KondoSet | null;
 }
 
-/**
- * Armor is class-locked, so a Warlock's vault legs can never be dealt to a
- * Titan — the transfer would just fail. Weapons pass this freely.
- */
-export function fitsCharacter(item: ItemView, classType: number): boolean {
-  return item.classType == null || item.classType === classType;
-}
-
 export interface KondoDeal {
   /** Worst-first, capped by per-bucket space. */
   readonly moves: readonly ItemView[];

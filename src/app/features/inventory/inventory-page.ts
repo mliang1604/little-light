@@ -24,6 +24,7 @@ import {
   applyMove,
   buildInventoryView,
   buildItemDetail,
+  fitsCharacter,
   locateItem,
 } from '../../core/inventory';
 import type { MoveTarget } from '../../core/inventory';
@@ -38,14 +39,7 @@ import type { InventoryView, ItemDetailView, ItemView } from '../../core/invento
 import type { BreakerDef, LoadedDefs } from '../../core/manifest.service';
 import type { RollAssessment } from '../../core/rolls';
 import { DragState, DropTarget } from './drop-target';
-import {
-  CHARACTER_BUCKET_SPACE,
-  DEFAULT_GUARDS,
-  bucketsFor,
-  fitsCharacter,
-  guardsFor,
-  planKondoDeal,
-} from './kondo';
+import { CHARACTER_BUCKET_SPACE, DEFAULT_GUARDS, bucketsFor, guardsFor, planKondoDeal } from './kondo';
 import type { KondoCandidate, KondoGuards, KondoMode } from './kondo';
 import { ItemDetail } from './item-detail';
 import { ItemTile } from './item-tile';
@@ -385,7 +379,8 @@ interface FilteredInventory {
                   class="inv-cell"
                   dropTarget
                   [dropBucket]="row.hash"
-                  [class.drop-ok]="dropOk(row.hash)"
+                  [dropClass]="classOf(charIndex)"
+                  [class.drop-ok]="dropOk(row.hash, charIndex)"
                   (dropped)="onDropToCharacter(row.hash, charIndex)"
                 >
                   <h3 class="inv-label">{{ row.label }}</h3>
@@ -394,7 +389,8 @@ interface FilteredInventory {
                       class="inv-equipped"
                       dropTarget
                       [dropBucket]="row.hash"
-                      [class.drop-ok]="dropOk(row.hash)"
+                      [dropClass]="classOf(charIndex)"
+                      [class.drop-ok]="dropOk(row.hash, charIndex)"
                       (dropped)="onDropToEquip(row.hash, charIndex)"
                     >
                       @if (cell.equipped; as equipped) {
@@ -749,8 +745,21 @@ export class InventoryPage {
     return instanceId != null && this.pending().has(instanceId);
   }
 
-  protected dropOk(bucketHash: number): boolean {
-    return this.drag.dragging()?.bucket === bucketHash;
+  /**
+   * Whether a cell will accept the drag. Character cells also have to fit the
+   * item's class, so class-locked armor never lights up — or errors — on a
+   * Guardian who could not hold it. The vault takes anything.
+   */
+  protected dropOk(bucketHash: number, charIndex?: number): boolean {
+    const item = this.drag.dragging();
+    if (item?.bucket !== bucketHash) return false;
+    if (charIndex == null) return true;
+    const classType = this.classOf(charIndex);
+    return classType == null || fitsCharacter(item, classType);
+  }
+
+  protected classOf(charIndex: number): number | undefined {
+    return this.view()?.characters[charIndex]?.character.classType;
   }
 
   protected endDrag(): void {
@@ -899,6 +908,18 @@ export class InventoryPage {
     if (!membership || !view || !instanceId) return;
     const source = locateItem(view, instanceId);
     if (!source || (source.kind === 'character' && source.equipped)) return;
+
+    // Last line of defence for class-locked armor: say so plainly rather than
+    // letting Bungie reject the transfer. The drop targets already refuse it.
+    if (target.kind === 'character') {
+      const targetClass = view.characters.find((c) => c.characterId === target.characterId)
+        ?.character.classType;
+      if (targetClass != null && !fitsCharacter(item, targetClass)) {
+        const owner = item.classType != null ? (CLASS_NAMES[item.classType] ?? 'another class') : '';
+        this.actionError.set(`${item.name} is ${owner} gear — only a ${owner} can hold it.`);
+        return;
+      }
+    }
 
     const alreadyThere =
       (source.kind === 'vault' && target.kind === 'vault') ||

@@ -2,13 +2,13 @@ import {
   ARMOR_BUCKET_HASHES,
   DEFAULT_GUARDS,
   bucketsFor,
-  fitsCharacter,
   guardsFor,
   isProtected,
   planKondoDeal,
   rankJunk,
 } from './kondo';
 import type { KondoCandidate, KondoRoll } from './kondo';
+import { fitsCharacter } from '../../core/inventory';
 import type { ItemView } from '../../core/inventory';
 
 const KINETIC = 1498876634;
