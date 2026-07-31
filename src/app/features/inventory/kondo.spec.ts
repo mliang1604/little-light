@@ -1,4 +1,13 @@
-import { DEFAULT_GUARDS, isProtected, planKondoDeal, rankJunk } from './kondo';
+import {
+  ARMOR_BUCKET_HASHES,
+  DEFAULT_GUARDS,
+  bucketsFor,
+  fitsCharacter,
+  guardsFor,
+  isProtected,
+  planKondoDeal,
+  rankJunk,
+} from './kondo';
 import type { KondoCandidate, KondoRoll } from './kondo';
 import type { ItemView } from '../../core/inventory';
 
@@ -73,6 +82,52 @@ describe('rankJunk', () => {
       'd-rank3',
       'a-tier',
     ]);
+  });
+});
+
+describe('armor mode', () => {
+  const HELMET = 3448274439;
+  const armor = (name: string, overrides: Partial<ItemView> = {}) =>
+    weapon(name, { bucket: HELMET, itemType: 'Helmet', ...overrides });
+
+  it('targets the armor buckets and shows only armor-relevant guards', () => {
+    expect(bucketsFor('armor')).toBe(ARMOR_BUCKET_HASHES);
+    expect(bucketsFor('armor').has(HELMET)).toBe(true);
+    expect(guardsFor('armor').map((g) => g.key)).toEqual(['locked', 'exotic', 'topSet']);
+    expect(guardsFor('weapons').map((g) => g.key)).not.toContain('topSet');
+  });
+
+  it('shields S- and A-tier sets, and only while the guard is on', () => {
+    const sSet = { item: armor('s-set'), set: { bestTier: 'S' } };
+    const aSet = { item: armor('a-set'), set: { bestTier: 'A' } };
+    const bSet = { item: armor('b-set'), set: { bestTier: 'B' } };
+    expect(isProtected(sSet, DEFAULT_GUARDS)).toBe(true);
+    expect(isProtected(aSet, DEFAULT_GUARDS)).toBe(true);
+    expect(isProtected(bSet, DEFAULT_GUARDS)).toBe(false);
+    expect(isProtected(sSet, { ...DEFAULT_GUARDS, topSet: false })).toBe(false);
+  });
+
+  it('deals setless armor first, then worst set tier, then lower gear tier', () => {
+    const candidates: KondoCandidate[] = [
+      { item: armor('c-set-t5', { gearTier: 5 }), set: { bestTier: 'C' } },
+      { item: armor('no-set'), set: null },
+      { item: armor('f-set'), set: { bestTier: 'F' } },
+      { item: armor('c-set-t2', { gearTier: 2 }), set: { bestTier: 'C' } },
+    ];
+    expect(rankJunk(candidates, DEFAULT_GUARDS).map((c) => c.item.name)).toEqual([
+      'no-set',
+      'f-set',
+      'c-set-t2',
+      'c-set-t5',
+    ]);
+  });
+
+  it('keeps class-locked armor off the wrong character', () => {
+    const warlock = 2;
+    expect(fitsCharacter(armor('warlock legs', { classType: 2 }), warlock)).toBe(true);
+    expect(fitsCharacter(armor('hunter legs', { classType: 1 }), warlock)).toBe(false);
+    // Class-agnostic gear (every weapon) has no classType at all.
+    expect(fitsCharacter(weapon('any'), warlock)).toBe(true);
   });
 });
 

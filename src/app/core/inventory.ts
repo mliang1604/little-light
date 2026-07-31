@@ -31,6 +31,8 @@ export interface ItemView {
   readonly socketOptionNames?: readonly (readonly string[])[];
   /** True for crafted weapons (ItemState bit 8). */
   readonly crafted?: boolean;
+  /** 0 Titan, 1 Hunter, 2 Warlock; absent when any class can equip it. */
+  readonly classType?: number;
   /** True when the in-game lock is set (ItemState bit 1). */
   readonly locked?: boolean;
 }
@@ -128,6 +130,7 @@ export function toItemView(
     quantity: item.quantity,
     itemType: def.itemType,
     bucket: def.bucket,
+    classType: def.classType,
     damageType: instance?.damageType || undefined,
     breakerTypes: resolveBreakers(item.itemInstanceId, def, instance, context),
     socketOptionNames: buildSocketOptionNames(
